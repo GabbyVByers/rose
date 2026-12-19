@@ -108,22 +108,45 @@ void ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, const uin
 	SDL_CHECK(SDL_SubmitGPUCommandBuffer(command_buffer));
 }
 
+char* ROSE__PathResolve(const char* path)
+{
+	ROSE_ASSERT(path != nullptr);
+	
+	bool absolute = path[0] == '/';
+	
+	#ifdef _WIN32
+	absolute = absolute || path[0] == '\\' || (path[0] != '\0' && path[1] == ':');
+	#endif
+	
+	const char* base_path = "";
+	
+	if (!absolute) {
+		SDL_CHECK(base_path = SDL_GetBasePath());
+	}
+	
+	char* full_path;
+	SDL_CHECK(SDL_asprintf(&full_path, "%s%s", base_path, path) >= 0);
+	
+	return full_path;
+}
+
+void ROSE__PathFree(char* path)
+{
+	SDL_free(path);
+}
+
 void ROSE__ShaderLoad(const char* path, const uint8_t** out_code, size_t* out_size)
 {
 	ROSE_ASSERT(path != nullptr);
 	ROSE_ASSERT(out_code != nullptr);
 	ROSE_ASSERT(out_size != nullptr);
 	
-	const char* base_path;
-	SDL_CHECK(base_path = SDL_GetBasePath());
-	
-	char* full_path;
-	SDL_CHECK(SDL_asprintf(&full_path, "%s%s", base_path, path) >= 0);
+	char* full_path = ROSE__PathResolve(path);
 	
 	size_t size = 0;
 	uint8_t* code;
 	SDL_CHECK(code = SDL_LoadFile(full_path, &size));
-	SDL_free(full_path);
+	ROSE__PathFree(full_path);
 	
 	uint32_t magic = 0;
 	ROSE_ASSERT(size >= sizeof(magic) && size % sizeof(magic) == 0);
@@ -240,6 +263,9 @@ void ROSE__PipelinesCreate(void)
 			.num_vertex_buffers = 1,
 			.vertex_attributes = vertex_attributes_3d,
 			.num_vertex_attributes = SDL_arraysize(vertex_attributes_3d),
+		},
+		.rasterizer_state = {
+			.enable_depth_clip = true,
 		},
 		.depth_stencil_state = {
 			.compare_op = SDL_GPU_COMPAREOP_LESS,

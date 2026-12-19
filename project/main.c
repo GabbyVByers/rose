@@ -4,6 +4,7 @@
  */
 
 #include "rose.h"
+#include <limits.h>
 
 static constexpr unsigned CHESS_BOARD_SIZE          = 256u;
 static constexpr unsigned CHESS_SQUARES_PER_BOARD   = 64u;
@@ -22,18 +23,45 @@ static constexpr uint8_t CHESS_BLACK_HORSE          = 0b00000100;
 static constexpr uint8_t CHESS_BLACK_ROOK           = 0b00000101;
 static constexpr uint8_t CHESS_BLACK_PAWN           = 0b00000110;
 
-static constexpr unsigned CHESS_INDEX_WHITE_KING    = 0u;
-static constexpr unsigned CHESS_INDEX_WHITE_QUEEN   = 1u;
-static constexpr unsigned CHESS_INDEX_WHITE_BISHOP  = 2u;
-static constexpr unsigned CHESS_INDEX_WHITE_HORSE   = 3u;
-static constexpr unsigned CHESS_INDEX_WHITE_ROOK    = 4u;
-static constexpr unsigned CHESS_INDEX_WHITE_PAWN    = 5u;
-static constexpr unsigned CHESS_INDEX_BLACK_KING    = 6u;
-static constexpr unsigned CHESS_INDEX_BLACK_QUEEN   = 7u;
-static constexpr unsigned CHESS_INDEX_BLACK_BISHOP  = 8u;
-static constexpr unsigned CHESS_INDEX_BLACK_HORSE   = 9u;
-static constexpr unsigned CHESS_INDEX_BLACK_ROOK    = 10u;
-static constexpr unsigned CHESS_INDEX_BLACK_PAWN    = 11u;
+#define CHESS_MASK_TYPE(x)      (x & 0b00001111)
+#define CHESS_MASK_COLOR(x)     (x & 0b00001000)
+#define CHESS_MASK_HAS_MOVED(x) (x & 0b00010000)
+
+enum : unsigned {
+	CHESS_INDEX_WHITE_KING,
+	CHESS_INDEX_WHITE_QUEEN,
+	CHESS_INDEX_WHITE_BISHOP,
+	CHESS_INDEX_WHITE_HORSE,
+	CHESS_INDEX_WHITE_ROOK,
+	CHESS_INDEX_WHITE_PAWN,
+	CHESS_INDEX_BLACK_KING,
+	CHESS_INDEX_BLACK_QUEEN,
+	CHESS_INDEX_BLACK_BISHOP,
+	CHESS_INDEX_BLACK_HORSE,
+	CHESS_INDEX_BLACK_ROOK,
+	CHESS_INDEX_BLACK_PAWN,
+};
+
+static unsigned CHESS_SpriteIndex(const uint8_t piece)
+{
+	const uint8_t type = CHESS_MASK_TYPE(piece);
+	
+	switch (type) {
+		case (CHESS_WHITE_KING):   { return CHESS_INDEX_WHITE_KING;   } break;
+		case (CHESS_WHITE_QUEEN):  { return CHESS_INDEX_WHITE_QUEEN;  } break;
+		case (CHESS_WHITE_BISHOP): { return CHESS_INDEX_WHITE_BISHOP; } break;
+		case (CHESS_WHITE_HORSE):  { return CHESS_INDEX_WHITE_HORSE;  } break;
+		case (CHESS_WHITE_ROOK):   { return CHESS_INDEX_WHITE_ROOK;   } break;
+		case (CHESS_WHITE_PAWN):   { return CHESS_INDEX_WHITE_PAWN;   } break;
+		case (CHESS_BLACK_KING):   { return CHESS_INDEX_BLACK_KING;   } break;
+		case (CHESS_BLACK_QUEEN):  { return CHESS_INDEX_BLACK_QUEEN;  } break;
+		case (CHESS_BLACK_BISHOP): { return CHESS_INDEX_BLACK_BISHOP; } break;
+		case (CHESS_BLACK_HORSE):  { return CHESS_INDEX_BLACK_HORSE;  } break;
+		case (CHESS_BLACK_ROOK):   { return CHESS_INDEX_BLACK_ROOK;   } break;
+		case (CHESS_BLACK_PAWN):   { return CHESS_INDEX_BLACK_PAWN;   } break;
+		default: return UINT_MAX;
+	}
+}
 
 typedef struct CHESS_RenderState {
 	ROSE_Sprite* chessboard;
@@ -148,10 +176,23 @@ static CHESS_RenderState CHESS_RenderStateInit(void)
 static void CHESS_RenderStateUninit(const CHESS_RenderState* render)
 {
 	ROSE_SpriteDestroy(render->chessboard);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_WHITE_KING]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_WHITE_QUEEN]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_WHITE_BISHOP]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_WHITE_HORSE]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_WHITE_ROOK]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_WHITE_PAWN]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_BLACK_KING]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_BLACK_QUEEN]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_BLACK_BISHOP]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_BLACK_HORSE]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_BLACK_ROOK]);
+	ROSE_SpriteDestroy(render->chessmen[CHESS_INDEX_BLACK_PAWN]);
+}
+
+static void CHESS_RenderBoard(CHESS_RenderState* render, CHESS_BoardState* board)
+{
 	
-	for (unsigned i = 0; i < CHESS_PIECE_COUNT; i++) {
-		ROSE_SpriteDestroy(render->chessmen[i]);
-	}
 }
 
 int main(void)

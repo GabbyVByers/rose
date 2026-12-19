@@ -27,7 +27,12 @@ ROSE_Text* ROSE_TextCreate(ROSE_Font* font, const char* format, ...)
 	ROSE_ASSERT(text != nullptr);
 	
 	*text = (ROSE_Text) {
-		.font = font,
+		.font     = font,
+		.buffer   = nullptr,
+		.capacity = 0u,
+		.count    = 0u,
+		.width    = 0u,
+		.height   = 0u,
 	};
 	
 	font->texts++;
@@ -103,12 +108,22 @@ void ROSE_TextDraw(const ROSE_Text* text, const ROSE_Draw2D draw)
 	const ROSE_Vec2 position = draw.position;
 	const float scale = draw.scale;
 	const ROSE_Color color = draw.color;
+	const float rotation = draw.rotation;
+	const float width = (float)text->width * scale;
+	const float height = (float)text->height * scale;
+	
+	const ROSE_Vec2 pivot = {
+		.x = draw.centered ? position.x + (width * 0.5f) : position.x,
+		.y = draw.centered ? position.y + (height * 0.5f) : position.y,
+	};
 	
 	const ROSE_DrawUniforms uniforms = {
-		.tint    = { color.r, color.g, color.b, color.a },
-		.uv_rect = { 0.0f, 0.0f, 1.0f, 1.0f },
-		.offset  = { position.x, position.y },
-		.scale   = { scale, scale },
+		.tint     = { color.r, color.g, color.b, color.a },
+		.uv_rect  = { 0.0f, 0.0f, 1.0f, 1.0f },
+		.offset   = { position.x, position.y },
+		.scale    = { scale, scale },
+		.pivot    = { pivot.x, pivot.y },
+		.rotation = rotation,
 	};
 	
 	ROSE__Draw(text->buffer, text->count, ROSE_TRIANGLES, text->font->atlas.handle, rose__linear_sampler, uniforms);

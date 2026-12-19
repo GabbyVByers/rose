@@ -23,7 +23,9 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 	ROSE_ASSERT(size != 0);
 	
 	font* face = nullptr;
-	FONT_CHECK(font_create(path, &face));
+	char* full_path = ROSE__PathResolve(path);
+	FONT_CHECK(font_create(full_path, &face));
+	ROSE__PathFree(full_path);
 	
 	font_metrics metrics = {};
 	font_get_metrics(face, &metrics);
@@ -118,7 +120,10 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 		.ascent      = (int)lroundf((float)metrics.ascent * scale),
 		.descent     = (int)lroundf((float)-metrics.descent * scale),
 		.line_height = (int)lroundf((float)(metrics.ascent - metrics.descent + metrics.line_gap) * scale),
-		.texts       = 0,
+		.texts   = 0u,
+		.glyphs  = {},
+		.missing = {},
+		.atlas   = {},
 	};
 	
 	for (unsigned slot = 0; slot < ROSE_FONT_SLOT_COUNT; slot++) {

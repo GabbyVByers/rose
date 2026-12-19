@@ -32,7 +32,8 @@
 do { if (!((expr))) {                                 \
 	fprintf(stderr, "> SDL CHECK FAILED\n");          \
 	fprintf(stderr, "> MSSG: %s\n", SDL_GetError());  \
-	fprintf(stderr, "> FILE: %s\n", __FILE__);        \
+	fprintf(stderr, "> EXPR: %s\n", #expr);           \
+	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);   \
 	fprintf(stderr, "> LINE: %d\n", __LINE__);        \
 	exit(EXIT_FAILURE);                               \
 }} while (0)
@@ -40,7 +41,8 @@ do { if (!((expr))) {                                 \
 #define ROSE_ASSERT(expr)                             \
 do { if (!((expr))) {                                 \
 	fprintf(stderr, "> ROSE ASSERT VIOLATED\n");      \
-	fprintf(stderr, "> FILE: %s\n", __FILE__);        \
+	fprintf(stderr, "> EXPR: %s\n", #expr);           \
+	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);   \
 	fprintf(stderr, "> LINE: %d\n", __LINE__);        \
 	exit(EXIT_FAILURE);                               \
 }} while (0)
@@ -48,7 +50,7 @@ do { if (!((expr))) {                                 \
 #define ROSE_CHECK_ALIVE(expected)                    \
 do { if (rose__alive != (expected)) {                 \
 	fprintf(stderr, "> ROSE CALL ORDER VIOLATED\n");  \
-	fprintf(stderr, "> FILE: %s\n", __FILE__);        \
+	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);   \
 	fprintf(stderr, "> LINE: %d\n", __LINE__);        \
 	exit(EXIT_FAILURE);                               \
 }} while (0)
@@ -56,7 +58,7 @@ do { if (rose__alive != (expected)) {                 \
 #define ROSE_CHECK_FRAME(expected)                    \
 do { if (rose__frame != (expected)) {                 \
 	fprintf(stderr, "> ROSE CALL ORDER VIOLATED\n");  \
-	fprintf(stderr, "> FILE: %s\n", __FILE__);        \
+	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);   \
 	fprintf(stderr, "> LINE: %d\n", __LINE__);        \
 	exit(EXIT_FAILURE);                               \
 }} while (0)
@@ -65,7 +67,8 @@ do { if (rose__frame != (expected)) {                 \
 do { const int rose___status = (expr); if (rose___status != PNG_SUCCESS) {   \
 	fprintf(stderr, "> PNG CHECK FAILED\n");                                 \
 	fprintf(stderr, "> MSSG: %s\n", png_error(rose___status));               \
-	fprintf(stderr, "> FILE: %s\n", __FILE__);                               \
+	fprintf(stderr, "> EXPR: %s\n", #expr);                                  \
+	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);                          \
 	fprintf(stderr, "> LINE: %d\n", __LINE__);                               \
 	exit(EXIT_FAILURE);                                                      \
 }} while (0)
@@ -74,7 +77,8 @@ do { const int rose___status = (expr); if (rose___status != PNG_SUCCESS) {   \
 do { const int rose___status = (expr); if (rose___status != FONT_SUCCESS) {  \
 	fprintf(stderr, "> FONT CHECK FAILED\n");                                \
 	fprintf(stderr, "> MSSG: %s\n", font_error(rose___status));              \
-	fprintf(stderr, "> FILE: %s\n", __FILE__);                               \
+	fprintf(stderr, "> EXPR: %s\n", #expr);                                  \
+	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);                          \
 	fprintf(stderr, "> LINE: %d\n", __LINE__);                               \
 	exit(EXIT_FAILURE);                                                      \
 }} while (0)
@@ -181,12 +185,12 @@ typedef struct ROSE_Shape {
 } ROSE_Shape;
 
 typedef struct ROSE_Sprite {
-	unsigned xpos;
-	unsigned ypos;
-	unsigned width;
-	unsigned height;
-	unsigned texture_width;
-	unsigned texture_height;
+	unsigned tex_u;
+	unsigned tex_v;
+	unsigned tex_du;
+	unsigned tex_dv;
+	unsigned tex_width;
+	unsigned tex_height;
 	SDL_GPUTexture* texture;
 } ROSE_Sprite;
 
@@ -231,6 +235,8 @@ typedef struct ROSE_Mesh {
 SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, unsigned width, unsigned height);
 SDL_GPUBuffer*  ROSE__VertexBufferCreate(uint32_t size);
 void            ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, uint32_t size);
+char*           ROSE__PathResolve(const char* path);
+void            ROSE__PathFree(char* path);
 void            ROSE__ShaderLoad(const char* path, const uint8_t** out_code, size_t* out_size);
 SDL_GPUShader*  ROSE__ShaderCreate(const uint8_t* code, size_t size, SDL_GPUShaderStage stage, uint32_t num_samplers, uint32_t uniform_count);
 void            ROSE__PipelinesCreate(void);

@@ -54,7 +54,9 @@ ROSE_Image* ROSE_ImageLoadPNG(const char* path)
 	uint32_t height = 0;
 	uint32_t* pixels = nullptr;
 	
-	PNG_CHECK(png_decode(path, &width, &height, &pixels));
+	char* full_path = ROSE__PathResolve(path);
+	PNG_CHECK(png_decode(full_path, &width, &height, &pixels));
+	ROSE__PathFree(full_path);
 	
 	ROSE_Image* image = malloc(sizeof(ROSE_Image));
 	ROSE_ASSERT(image != nullptr);
@@ -90,7 +92,8 @@ ROSE_Color ROSE_ImageGetPixel(const ROSE_Image* image, const unsigned xpos, cons
 	return rose__cast_color(image->pixels[index]);
 }
 
-void ROSE_ImageSetPixel(const ROSE_Image* image, const unsigned xpos, const unsigned ypos, const ROSE_Color color)
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
+void ROSE_ImageSetPixel(ROSE_Image* image, const unsigned xpos, const unsigned ypos, const ROSE_Color color)
 {
 	ROSE_ASSERT(image != nullptr);
 	
@@ -101,7 +104,8 @@ void ROSE_ImageSetPixel(const ROSE_Image* image, const unsigned xpos, const unsi
 	image->pixels[index] = rose__cast_pixel(color);
 }
 
-void ROSE_ImageFill(const ROSE_Image* image, const ROSE_Color color)
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
+void ROSE_ImageFill(ROSE_Image* image, const ROSE_Color color)
 {
 	ROSE_ASSERT(image != nullptr);
 	
@@ -184,6 +188,11 @@ uint32_t* ROSE_ImageCopyPixels(const ROSE_Image* image)
 	memcpy(pixels, image->pixels, count * sizeof(uint32_t));
 	
 	return pixels;
+}
+
+void ROSE_ImageFreePixels(void* pixels)
+{
+	free(pixels);
 }
 
 static uint32_t rose__cast_pixel(const ROSE_Color color)

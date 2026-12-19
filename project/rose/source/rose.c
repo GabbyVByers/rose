@@ -158,11 +158,6 @@ void ROSE_Quit(void)
 	rose__alive = false;
 }
 
-void ROSE_Free(void* pointer)
-{
-	free(pointer);
-}
-
 void ROSE_WindowVSync(const bool vsync)
 {
 	ROSE_CHECK_ALIVE(true);

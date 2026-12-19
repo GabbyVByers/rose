@@ -48,7 +48,7 @@ typedef struct ROSE_Draw2D {
 	ROSE_Vec2 position;
 	float scale;
 	float rotation;
-	ROSE_Vec2 pivot;
+	bool centered;
 	ROSE_Color color;
 	const ROSE_Texture* texture;
 	ROSE_Primitive primitive;
@@ -85,7 +85,7 @@ static constexpr ROSE_Draw2D ROSE_DRAW2D_DEFAULT = {
 	.position    = ROSE_VEC2_ZERO,
 	.scale       = 1.0f,
 	.rotation    = 0.0f,
-	.pivot       = ROSE_VEC2_ZERO,
+	.centered    = true,
 	.color       = ROSE_COLOR_WHITE,
 	.texture     = nullptr,
 	.primitive   = ROSE_TRIANGLES,
@@ -110,7 +110,6 @@ static constexpr ROSE_Camera ROSE_CAMERA_DEFAULT = {
 
 void ROSE_Init(const char* title, unsigned width, unsigned height);
 void ROSE_Quit(void);
-void ROSE_Free(void* pointer);
 
 void      ROSE_WindowVSync(bool vsync);
 bool      ROSE_WindowMinimized(void);
@@ -139,11 +138,12 @@ void          ROSE_ImageDestroy(ROSE_Image* image);
 ROSE_Image*   ROSE_ImageLoadPNG(const char* path);
 void          ROSE_ImageSavePNG(const ROSE_Image* image, const char* path);
 ROSE_Color    ROSE_ImageGetPixel(const ROSE_Image* image, unsigned xpos, unsigned ypos);
-void          ROSE_ImageSetPixel(const ROSE_Image* image, unsigned xpos, unsigned ypos, ROSE_Color color);
-void          ROSE_ImageFill(const ROSE_Image* image, ROSE_Color color);
+void          ROSE_ImageSetPixel(ROSE_Image* image, unsigned xpos, unsigned ypos, ROSE_Color color);
+void          ROSE_ImageFill(ROSE_Image* image, ROSE_Color color);
 void          ROSE_ImageResize(ROSE_Image* image, unsigned width, unsigned height);
 void          ROSE_ImageSize(const ROSE_Image* image, unsigned* out_width, unsigned* out_height);
 uint32_t*     ROSE_ImageCopyPixels(const ROSE_Image* image);
+void          ROSE_ImageFreePixels(void* pixels);
 
 ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image);
 void          ROSE_TextureDestroy(ROSE_Texture* texture);

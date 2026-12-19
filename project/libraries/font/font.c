@@ -8,6 +8,11 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 static constexpr uint32_t FONT_READ_CHUNK_SIZE            = 65536u;
 static constexpr uint32_t FONT_VERSION_TRUETYPE           = 0x00010000u;
 static constexpr uint32_t FONT_VERSION_APPLE              = 0x74727565u;
@@ -381,13 +386,26 @@ const char* font_error(const int status)
 
 static FILE* font_open_file(const char* path)
 {
-	#if defined(_MSC_VER)
+	#if defined(_WIN32)
+	const int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, nullptr, 0);
+	wchar_t* wide_path = nullptr;
 	FILE* file = nullptr;
 	
-	if (fopen_s(&file, path, "rb") != 0) {
+	if (length <= 0) {
 		return nullptr;
 	}
 	
+	wide_path = (wchar_t*)malloc((size_t)length * sizeof(wchar_t));
+	
+	if (!wide_path) {
+		return nullptr;
+	}
+	
+	if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide_path, length) == length) {
+		file = _wfopen(wide_path, L"rb");
+	}
+	
+	free(wide_path);
 	return file;
 	#else
 	return fopen(path, "rb");

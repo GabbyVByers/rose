@@ -8,6 +8,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
+
 static constexpr uint32_t PNG_MAX_DIMENSION        = 0x7FFFFFFFu;
 static constexpr uint32_t PNG_MAX_CHUNK_LENGTH     = 0x7FFFFFFFu;
 
@@ -171,6 +176,7 @@ static uint32_t png_adler32(const uint8_t*, size_t);
 static int      png_pixel_buffer_size(uint32_t, uint32_t, size_t*);
 static int      png_checked_mul(uint64_t, uint64_t, uint64_t*);
 static FILE*    png_open_file(const char*, const char*);
+static void     png_remove_file(const char*);
 static unsigned png_reverse_bits(unsigned, unsigned);
 static int      png_paeth(int, int, int);
 static void     png_get_pass(unsigned, unsigned, uint32_t, uint32_t, uint32_t*, uint32_t*, uint32_t*, uint32_t*, uint32_t*, uint32_t*);
@@ -335,7 +341,7 @@ int png_encode(const char* path, const uint32_t width, const uint32_t height, co
 	}
 	
 	if (status != PNG_SUCCESS) {
-		remove(path);
+		png_remove_file(path);
 	}
 	
 	return status;
@@ -455,18 +461,60 @@ static int png_checked_mul(const uint64_t a, const uint64_t b, uint64_t* out)
 	return 1;
 }
 
-static FILE* png_open_file(const char* path, const char* mode)
+#ifdef _WIN32
+static wchar_t* png_wide_path(const char* path)
 {
-	#if defined(_MSC_VER)
-	FILE* file = nullptr;
+	const int length = MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, nullptr, 0);
+	wchar_t* wide_path = nullptr;
 	
-	if (fopen_s(&file, path, mode) != 0) {
+	if (length <= 0) {
 		return nullptr;
 	}
 	
+	wide_path = (wchar_t*)malloc((size_t)length * sizeof(wchar_t));
+	
+	if (!wide_path) {
+		return nullptr;
+	}
+	
+	if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, path, -1, wide_path, length) != length) {
+		free(wide_path);
+		return nullptr;
+	}
+	
+	return wide_path;
+}
+#endif
+
+static FILE* png_open_file(const char* path, const char* mode)
+{
+	#ifdef _WIN32
+	wchar_t* wide_path = png_wide_path(path);
+	FILE* file = nullptr;
+	
+	if (!wide_path) {
+		return nullptr;
+	}
+	
+	file = _wfopen(wide_path, mode[0] == 'w' ? L"wb" : L"rb");
+	free(wide_path);
 	return file;
 	#else
 	return fopen(path, mode);
+	#endif
+}
+
+static void png_remove_file(const char* path)
+{
+	#ifdef _WIN32
+	wchar_t* wide_path = png_wide_path(path);
+	
+	if (wide_path) {
+		_wremove(wide_path);
+		free(wide_path);
+	}
+	#else
+	remove(path);
 	#endif
 }
 
