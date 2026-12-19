@@ -153,7 +153,7 @@ void ROSE_ImageResize(ROSE_Image* image, const unsigned width, const unsigned he
 	
 	free(image->pixels);
 	
-	*image = (ROSE_Image){
+	*image = (ROSE_Image) {
 		.width  = width,
 		.height = height,
 		.pixels = pixels,

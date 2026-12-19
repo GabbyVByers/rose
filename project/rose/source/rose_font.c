@@ -120,10 +120,10 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 		.ascent      = (int)lroundf((float)metrics.ascent * scale),
 		.descent     = (int)lroundf((float)-metrics.descent * scale),
 		.line_height = (int)lroundf((float)(metrics.ascent - metrics.descent + metrics.line_gap) * scale),
-		.texts   = 0u,
-		.glyphs  = {},
-		.missing = {},
-		.atlas   = {},
+		.texts       = 0u,
+		.glyphs      = {},
+		.missing     = {},
+		.atlas       = {},
 	};
 	
 	for (unsigned slot = 0; slot < ROSE_FONT_SLOT_COUNT; slot++) {

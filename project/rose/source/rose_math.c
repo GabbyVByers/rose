@@ -40,8 +40,8 @@ ROSE_Vec2 ROSE_Vec2Sub(const ROSE_Vec2 vec_a, const ROSE_Vec2 vec_b)
 ROSE_Vec2 ROSE_Vec2Scale(const ROSE_Vec2 vec, const float scale)
 {
 	return (ROSE_Vec2) {
-		.x = vec.x* scale,
-		.y = vec.y* scale
+		.x = vec.x * scale,
+		.y = vec.y * scale
 	};
 }
 
@@ -111,9 +111,9 @@ ROSE_Vec3 ROSE_Vec3Sub(const ROSE_Vec3 vec_a, const ROSE_Vec3 vec_b)
 ROSE_Vec3 ROSE_Vec3Scale(const ROSE_Vec3 vec, const float scale)
 {
 	return (ROSE_Vec3) {
-		.x = vec.x* scale,
-		.y = vec.y* scale,
-		.z = vec.z* scale
+		.x = vec.x * scale,
+		.y = vec.y * scale,
+		.z = vec.z * scale
 	};
 }
 
@@ -247,10 +247,10 @@ ROSE_Quat ROSE_QuatNormalize(const ROSE_Quat quat)
 	}
 	
 	return (ROSE_Quat) {
-		.w = quat.w* inverse,
-		.x = quat.x* inverse,
-		.y = quat.y* inverse,
-		.z = quat.z* inverse,
+		.w = quat.w * inverse,
+		.x = quat.x * inverse,
+		.y = quat.y * inverse,
+		.z = quat.z * inverse,
 	};
 }
 
@@ -304,8 +304,11 @@ ROSE_Matrix ROSE_MatrixMult(const ROSE_Matrix a, const ROSE_Matrix b)
 	for (int row = 0; row < 4; row++) {
 		for (int col = 0; col < 4; col++) {
 			float sum = 0.0f;
-			for (int k = 0; k < 4; k++)
+			
+			for (int k = 0; k < 4; k++) {
 				sum += a.m[row * 4 + k] * b.m[k * 4 + col];
+			}
+			
 			result.m[row * 4 + col] = sum;
 		}
 	}

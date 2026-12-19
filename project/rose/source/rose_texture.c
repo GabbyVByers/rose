@@ -17,9 +17,10 @@ ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image)
 	ROSE_ASSERT(texture != nullptr);
 	
 	*texture = (ROSE_Texture) {
-		.handle = ROSE__TextureCreate(image->pixels, image->width, image->height),
-		.width  = image->width,
-		.height = image->height,
+		.handle  = ROSE__TextureCreate(image->pixels, image->width, image->height),
+		.width   = image->width,
+		.height  = image->height,
+		.sprites = 0u,
 	};
 	
 	rose__texture_count++;
@@ -34,6 +35,8 @@ void ROSE_TextureDestroy(ROSE_Texture* texture)
 	if (texture == nullptr) {
 		return;
 	}
+	
+	ROSE_ASSERT(texture->sprites == 0);
 	
 	SDL_ReleaseGPUTexture(rose__device, texture->handle);
 	free(texture);

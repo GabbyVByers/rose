@@ -19,7 +19,7 @@ ROSE_Shape* ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, const unsigned count
 	ROSE_Shape* shape = malloc(sizeof(ROSE_Shape));
 	ROSE_ASSERT(shape != nullptr);
 	
-	*shape = (ROSE_Shape){
+	*shape = (ROSE_Shape) {
 		.buffer = ROSE__VertexBufferCreate(size),
 		.count = count,
 	};

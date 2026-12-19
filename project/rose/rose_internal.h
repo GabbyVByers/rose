@@ -176,6 +176,7 @@ typedef struct ROSE_Image {
 typedef struct ROSE_Texture {
 	unsigned width;
 	unsigned height;
+	unsigned sprites;
 	SDL_GPUTexture* handle;
 } ROSE_Texture;
 
@@ -189,9 +190,7 @@ typedef struct ROSE_Sprite {
 	unsigned tex_v;
 	unsigned tex_du;
 	unsigned tex_dv;
-	unsigned tex_width;
-	unsigned tex_height;
-	SDL_GPUTexture* texture;
+	ROSE_Texture* texture;
 } ROSE_Sprite;
 
 typedef struct ROSE_Glyph {

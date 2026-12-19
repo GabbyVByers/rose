@@ -5,26 +5,24 @@
 
 #include "rose_internal.h"
 
-ROSE_Sprite* ROSE_SpriteCreate(const ROSE_Image* image)
+ROSE_Sprite* ROSE_SpriteCreate(ROSE_Texture* texture)
 {
 	ROSE_CHECK_ALIVE(true);
-	ROSE_CHECK_FRAME(false);
 	
-	ROSE_ASSERT(image != nullptr);
-	ROSE_ASSERT(image->pixels != nullptr);
+	ROSE_ASSERT(texture != nullptr);
 	
 	ROSE_Sprite* sprite = malloc(sizeof(ROSE_Sprite));
 	ROSE_ASSERT(sprite != nullptr);
 	
 	*sprite = (ROSE_Sprite) {
-		.texture    = ROSE__TextureCreate(image->pixels, image->width, image->height),
-		.tex_width  = image->width,
-		.tex_height = image->height,
-		.tex_u      = 0u,
-		.tex_v      = 0u,
-		.tex_du     = image->width,
-		.tex_dv     = image->height,
+		.texture = texture,
+		.tex_u   = 0u,
+		.tex_v   = 0u,
+		.tex_du  = texture->width,
+		.tex_dv  = texture->height,
 	};
+	
+	texture->sprites++;
 	
 	rose__sprite_count++;
 	
@@ -39,7 +37,8 @@ void ROSE_SpriteDestroy(ROSE_Sprite* sprite)
 		return;
 	}
 	
-	SDL_ReleaseGPUTexture(rose__device, sprite->texture);
+	sprite->texture->sprites--;
+	
 	free(sprite);
 	
 	rose__sprite_count--;
@@ -51,15 +50,32 @@ void ROSE_SpriteRegion(ROSE_Sprite* sprite, const unsigned xpos, const unsigned 
 	
 	ROSE_ASSERT(sprite != nullptr);
 	
-	ROSE_ASSERT(width != 0 && width <= sprite->tex_width);
-	ROSE_ASSERT(height != 0 && height <= sprite->tex_height);
-	ROSE_ASSERT(xpos <= sprite->tex_width - width);
-	ROSE_ASSERT(ypos <= sprite->tex_height - height);
+	const ROSE_Texture* texture = sprite->texture;
+	
+	ROSE_ASSERT(width != 0 && width <= texture->width);
+	ROSE_ASSERT(height != 0 && height <= texture->height);
+	ROSE_ASSERT(xpos <= texture->width - width);
+	ROSE_ASSERT(ypos <= texture->height - height);
 	
 	sprite->tex_u = xpos;
 	sprite->tex_v = ypos;
 	sprite->tex_du = width;
 	sprite->tex_dv = height;
+}
+
+void ROSE_SpriteSize(const ROSE_Sprite* sprite, unsigned* out_width, unsigned* out_height)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	ROSE_ASSERT(sprite != nullptr);
+	
+	if (out_width != nullptr) {
+		*out_width = sprite->tex_du;
+	}
+	
+	if (out_height != nullptr) {
+		*out_height = sprite->tex_dv;
+	}
 }
 
 void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
@@ -69,8 +85,9 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 	
 	ROSE_ASSERT(sprite != nullptr);
 	
-	const float texture_width = (float)sprite->tex_width;
-	const float texture_height = (float)sprite->tex_height;
+	const ROSE_Texture* texture = sprite->texture;
+	const float texture_width = (float)texture->width;
+	const float texture_height = (float)texture->height;
 	
 	const ROSE_Color color = draw.color;
 	const ROSE_Vec2 position = draw.position;
@@ -87,9 +104,9 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 	const ROSE_DrawUniforms uniforms = {
 		.tint = { color.r, color.g, color.b, color.a },
 		.uv_rect = {
-			(float)sprite->tex_u   / texture_width,
-			(float)sprite->tex_v   / texture_height,
-			(float)sprite->tex_du  / texture_width,
+			(float)sprite->tex_u  / texture_width,
+			(float)sprite->tex_v  / texture_height,
+			(float)sprite->tex_du / texture_width,
 			(float)sprite->tex_dv / texture_height,
 		},
 		.offset = { position.x, position.y },
@@ -98,6 +115,6 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 		.rotation = rotation,
 	};
 	
-	ROSE__Draw(rose__quad_buffer, ROSE_VERTICES_PER_QUAD, ROSE_TRIANGLES, sprite->texture, rose__nearest_sampler, uniforms);
+	ROSE__Draw(rose__quad_buffer, ROSE_VERTICES_PER_QUAD, ROSE_TRIANGLES, texture->handle, rose__nearest_sampler, uniforms);
 }
 

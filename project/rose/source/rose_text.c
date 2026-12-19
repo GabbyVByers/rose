@@ -79,18 +79,18 @@ void ROSE_TextUpdate(ROSE_Text* text, const char* format, ...)
 	va_end(args);
 }
 
-void ROSE_TextSize(const ROSE_Text* text, unsigned* width, unsigned* height)
+void ROSE_TextSize(const ROSE_Text* text, unsigned* out_width, unsigned* out_height)
 {
 	ROSE_CHECK_ALIVE(true);
 	
 	ROSE_ASSERT(text != nullptr);
 	
-	if (width != nullptr) {
-		*width = text->width;
+	if (out_width != nullptr) {
+		*out_width = text->width;
 	}
 	
-	if (height != nullptr) {
-		*height = text->height;
+	if (out_height != nullptr) {
+		*out_height = text->height;
 	}
 }
 

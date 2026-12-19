@@ -61,14 +61,14 @@ void ROSE_MouseCursorHide(void)
 {
 	ROSE_CHECK_ALIVE(true);
 	
-	SDL_CHECK(SDL_HideCursor());
+	SDL_CHECK(SDL_SetWindowRelativeMouseMode(rose__window, true));
 }
 
 void ROSE_MouseCursorReveal(void)
 {
 	ROSE_CHECK_ALIVE(true);
 	
-	SDL_CHECK(SDL_ShowCursor());
+	SDL_CHECK(SDL_SetWindowRelativeMouseMode(rose__window, false));
 }
 
 bool ROSE_KeyboardPressing(const ROSE_Scancode scancode)
