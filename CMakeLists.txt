@@ -5,6 +5,8 @@ set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 set(CMAKE_C_EXTENSIONS OFF)
 
+add_compile_options(-Wall -Wextra -Wpedantic)
+
 if(DEFINED ENV{VULKAN_SDK})
 	file(TO_CMAKE_PATH "$ENV{VULKAN_SDK}" VULKAN_SDK_DIR)
 	list(APPEND CMAKE_PREFIX_PATH "${VULKAN_SDK_DIR}")
@@ -62,15 +64,16 @@ endforeach()
 add_custom_target(shaders DEPENDS ${SHADER_OUTPUTS})
 add_dependencies(${PROJECT_NAME} shaders)
 
-add_custom_target(textures
+add_custom_target(assets
 	COMMAND ${CMAKE_COMMAND} -E copy_directory_if_different
-		"${PROJECT_DIR}/textures" "${CMAKE_BINARY_DIR}/textures"
+		"${PROJECT_DIR}/assets" "${CMAKE_BINARY_DIR}/assets"
 	VERBATIM
 )
-add_dependencies(${PROJECT_NAME} textures)
+add_dependencies(${PROJECT_NAME} assets)
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different
 		"$<TARGET_FILE:SDL3::SDL3-shared>" "$<TARGET_FILE_DIR:${PROJECT_NAME}>"
 	VERBATIM
 )
+

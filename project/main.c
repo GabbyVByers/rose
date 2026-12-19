@@ -112,19 +112,19 @@ static CHESS_BoardState CHESS_BoardStateInit(void)
 
 static CHESS_RenderState CHESS_RenderStateInit(void)
 {
-	ROSE_Image* ichessboard = ROSE_ImageLoadPNG("textures/chessboard/chessboard.png");
-	ROSE_Image* iwking      = ROSE_ImageLoadPNG("textures/chessmen/wking.png");
-	ROSE_Image* iwqueen     = ROSE_ImageLoadPNG("textures/chessmen/wqueen.png");
-	ROSE_Image* iwbishop    = ROSE_ImageLoadPNG("textures/chessmen/wbishop.png");
-	ROSE_Image* iwhorse     = ROSE_ImageLoadPNG("textures/chessmen/whorse.png");
-	ROSE_Image* iwrook      = ROSE_ImageLoadPNG("textures/chessmen/wrook.png");
-	ROSE_Image* iwpawn      = ROSE_ImageLoadPNG("textures/chessmen/wpawn.png");
-	ROSE_Image* ibking      = ROSE_ImageLoadPNG("textures/chessmen/bking.png");
-	ROSE_Image* ibqueen     = ROSE_ImageLoadPNG("textures/chessmen/bqueen.png");
-	ROSE_Image* ibbishop    = ROSE_ImageLoadPNG("textures/chessmen/bbishop.png");
-	ROSE_Image* ibhorse     = ROSE_ImageLoadPNG("textures/chessmen/bhorse.png");
-	ROSE_Image* ibrook      = ROSE_ImageLoadPNG("textures/chessmen/brook.png");
-	ROSE_Image* ibpawn      = ROSE_ImageLoadPNG("textures/chessmen/bpawn.png");
+	ROSE_Image* ichessboard = ROSE_ImageLoadPNG("assets/textures/chessboard/chessboard.png");
+	ROSE_Image* iwking      = ROSE_ImageLoadPNG("assets/textures/chessmen/wking.png");
+	ROSE_Image* iwqueen     = ROSE_ImageLoadPNG("assets/textures/chessmen/wqueen.png");
+	ROSE_Image* iwbishop    = ROSE_ImageLoadPNG("assets/textures/chessmen/wbishop.png");
+	ROSE_Image* iwhorse     = ROSE_ImageLoadPNG("assets/textures/chessmen/whorse.png");
+	ROSE_Image* iwrook      = ROSE_ImageLoadPNG("assets/textures/chessmen/wrook.png");
+	ROSE_Image* iwpawn      = ROSE_ImageLoadPNG("assets/textures/chessmen/wpawn.png");
+	ROSE_Image* ibking      = ROSE_ImageLoadPNG("assets/textures/chessmen/bking.png");
+	ROSE_Image* ibqueen     = ROSE_ImageLoadPNG("assets/textures/chessmen/bqueen.png");
+	ROSE_Image* ibbishop    = ROSE_ImageLoadPNG("assets/textures/chessmen/bbishop.png");
+	ROSE_Image* ibhorse     = ROSE_ImageLoadPNG("assets/textures/chessmen/bhorse.png");
+	ROSE_Image* ibrook      = ROSE_ImageLoadPNG("assets/textures/chessmen/brook.png");
+	ROSE_Image* ibpawn      = ROSE_ImageLoadPNG("assets/textures/chessmen/bpawn.png");
 	
 	ROSE_Sprite* chessboard = ROSE_SpriteCreate(ichessboard);
 	ROSE_Sprite* wking      = ROSE_SpriteCreate(iwking);
