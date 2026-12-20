@@ -28,6 +28,12 @@ void ROSE_Init(const char* title, unsigned width, unsigned height)
 	SDL_CHECK(SDL_SetWindowMinimumSize(rose__window, (int)min, (int)min));
 	SDL_CHECK(rose__device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, debug_mode, nullptr));
 	SDL_CHECK(SDL_ClaimWindowForGPUDevice(rose__device, rose__window));
+	
+	int screen_width, screen_height;
+	SDL_CHECK(SDL_GetWindowSizeInPixels(rose__window, &screen_width, &screen_height));
+	
+	rose__swapchain_width = (uint32_t)screen_width;
+	rose__swapchain_height = (uint32_t)screen_height;
 
 	constexpr SDL_GPUTextureFormat depth_formats[] = {
 		SDL_GPU_TEXTUREFORMAT_D32_FLOAT,
