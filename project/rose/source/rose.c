@@ -29,12 +29,13 @@ void ROSE_Init(const char* title, unsigned width, unsigned height)
 	SDL_CHECK(rose__device = SDL_CreateGPUDevice(SDL_GPU_SHADERFORMAT_SPIRV, debug_mode, nullptr));
 	SDL_CHECK(SDL_ClaimWindowForGPUDevice(rose__device, rose__window));
 	
-	int screen_width, screen_height;
+	int screen_width;
+	int screen_height;
 	SDL_CHECK(SDL_GetWindowSizeInPixels(rose__window, &screen_width, &screen_height));
 	
 	rose__swapchain_width = (uint32_t)screen_width;
 	rose__swapchain_height = (uint32_t)screen_height;
-
+	
 	constexpr SDL_GPUTextureFormat depth_formats[] = {
 		SDL_GPU_TEXTUREFORMAT_D32_FLOAT,
 		SDL_GPU_TEXTUREFORMAT_D24_UNORM,
@@ -71,12 +72,12 @@ void ROSE_Init(const char* title, unsigned width, unsigned height)
 	rose__white_texture = ROSE__TextureCreate(&white, 1, 1);
 	
 	static constexpr ROSE_Vertex2D quad[ROSE_VERTICES_PER_QUAD] = {
-		{ .position = { .x = 0.0f, .y = 0.0f }, .texcoords = { .x = 0.0f, .y = 0.0f }, .color = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f } },
-		{ .position = { .x = 1.0f, .y = 0.0f }, .texcoords = { .x = 1.0f, .y = 0.0f }, .color = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f } },
-		{ .position = { .x = 1.0f, .y = 1.0f }, .texcoords = { .x = 1.0f, .y = 1.0f }, .color = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f } },
-		{ .position = { .x = 0.0f, .y = 0.0f }, .texcoords = { .x = 0.0f, .y = 0.0f }, .color = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f } },
-		{ .position = { .x = 1.0f, .y = 1.0f }, .texcoords = { .x = 1.0f, .y = 1.0f }, .color = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f } },
-		{ .position = { .x = 0.0f, .y = 1.0f }, .texcoords = { .x = 0.0f, .y = 1.0f }, .color = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f } },
+		{ .position = { .x = 0.0f, .y = 0.0f }, .texcoords = { .x = 0.0f, .y = 0.0f }, .color = ROSE_COLOR_WHITE },
+		{ .position = { .x = 1.0f, .y = 0.0f }, .texcoords = { .x = 1.0f, .y = 0.0f }, .color = ROSE_COLOR_WHITE },
+		{ .position = { .x = 1.0f, .y = 1.0f }, .texcoords = { .x = 1.0f, .y = 1.0f }, .color = ROSE_COLOR_WHITE },
+		{ .position = { .x = 0.0f, .y = 0.0f }, .texcoords = { .x = 0.0f, .y = 0.0f }, .color = ROSE_COLOR_WHITE },
+		{ .position = { .x = 1.0f, .y = 1.0f }, .texcoords = { .x = 1.0f, .y = 1.0f }, .color = ROSE_COLOR_WHITE },
+		{ .position = { .x = 0.0f, .y = 1.0f }, .texcoords = { .x = 0.0f, .y = 1.0f }, .color = ROSE_COLOR_WHITE },
 	};
 	
 	rose__quad_buffer = ROSE__VertexBufferCreate((uint32_t)sizeof(quad));
@@ -225,38 +226,35 @@ bool ROSE_WindowIsOpen(void)
 			case (SDL_EVENT_QUIT):
 			case (SDL_EVENT_WINDOW_CLOSE_REQUESTED): {
 				rose__open = false;
-				break;
-			}
+			} break;
 			case (SDL_EVENT_KEY_DOWN): {
 				if (!event.key.repeat && event.key.scancode < SDL_SCANCODE_COUNT) {
 					rose__key_pressed[event.key.scancode] = true;
-				} break;
-			}
+				}
+			} break;
 			case (SDL_EVENT_KEY_UP): {
 				if (event.key.scancode < SDL_SCANCODE_COUNT) {
 					rose__key_released[event.key.scancode] = true;
-				} break;
-			}
+				}
+			} break;
 			case (SDL_EVENT_MOUSE_BUTTON_DOWN): {
 				if (event.button.button < ROSE_MOUSE_BUTTON_COUNT) {
 					rose__mouse_pressed[event.button.button] = true;
-				} break;
-			}
+				}
+			} break;
 			case (SDL_EVENT_MOUSE_BUTTON_UP): {
 				if (event.button.button < ROSE_MOUSE_BUTTON_COUNT) {
 					rose__mouse_released[event.button.button] = true;
-				} break;
-			}
+				}
+			} break;
 			case (SDL_EVENT_MOUSE_WHEEL): {
 				const float direction = (event.wheel.direction == SDL_MOUSEWHEEL_FLIPPED) ? (-1.0f) : (1.0f);
 				rose__mouse_scroll += event.wheel.y * direction;
-				break;
-			}
+			} break;
 			case (SDL_EVENT_MOUSE_MOTION): {
 				rose__mouse_velocity.x += event.motion.xrel;
 				rose__mouse_velocity.y += event.motion.yrel;
-				break;
-			}
+			} break;
 			default: break;
 		}
 	}
@@ -351,7 +349,7 @@ void ROSE_FrameClear(const ROSE_Color color)
 				.r = color.r,
 				.g = color.g,
 				.b = color.b,
-				.a = color.a
+				.a = color.a,
 			},
 			.load_op  = SDL_GPU_LOADOP_CLEAR,
 			.store_op = SDL_GPU_STOREOP_STORE,

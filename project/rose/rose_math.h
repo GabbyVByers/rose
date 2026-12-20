@@ -47,7 +47,7 @@ static constexpr ROSE_Matrix ROSE_MATRIX_IDENTITY = {{
 	1.0f, 0.0f, 0.0f, 0.0f,
 	0.0f, 1.0f, 0.0f, 0.0f,
 	0.0f, 0.0f, 1.0f, 0.0f,
-	0.0f, 0.0f, 0.0f, 1.0f
+	0.0f, 0.0f, 0.0f, 1.0f,
 }};
 
 float ROSE_Clamp(float value, float min, float max);

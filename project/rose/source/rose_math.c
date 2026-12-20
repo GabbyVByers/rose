@@ -25,7 +25,7 @@ ROSE_Vec2 ROSE_Vec2Add(const ROSE_Vec2 vec_a, const ROSE_Vec2 vec_b)
 {
 	return (ROSE_Vec2) {
 		.x = vec_a.x + vec_b.x,
-		.y = vec_a.y + vec_b.y
+		.y = vec_a.y + vec_b.y,
 	};
 }
 
@@ -33,7 +33,7 @@ ROSE_Vec2 ROSE_Vec2Sub(const ROSE_Vec2 vec_a, const ROSE_Vec2 vec_b)
 {
 	return (ROSE_Vec2) {
 		.x = vec_a.x - vec_b.x,
-		.y = vec_a.y - vec_b.y
+		.y = vec_a.y - vec_b.y,
 	};
 }
 
@@ -41,7 +41,7 @@ ROSE_Vec2 ROSE_Vec2Scale(const ROSE_Vec2 vec, const float scale)
 {
 	return (ROSE_Vec2) {
 		.x = vec.x * scale,
-		.y = vec.y * scale
+		.y = vec.y * scale,
 	};
 }
 
@@ -95,7 +95,7 @@ ROSE_Vec3 ROSE_Vec3Add(const ROSE_Vec3 vec_a, const ROSE_Vec3 vec_b)
 	return (ROSE_Vec3) {
 		.x = vec_a.x + vec_b.x,
 		.y = vec_a.y + vec_b.y,
-		.z = vec_a.z + vec_b.z
+		.z = vec_a.z + vec_b.z,
 	};
 }
 
@@ -104,7 +104,7 @@ ROSE_Vec3 ROSE_Vec3Sub(const ROSE_Vec3 vec_a, const ROSE_Vec3 vec_b)
 	return (ROSE_Vec3) {
 		.x = vec_a.x - vec_b.x,
 		.y = vec_a.y - vec_b.y,
-		.z = vec_a.z - vec_b.z
+		.z = vec_a.z - vec_b.z,
 	};
 }
 
@@ -113,7 +113,7 @@ ROSE_Vec3 ROSE_Vec3Scale(const ROSE_Vec3 vec, const float scale)
 	return (ROSE_Vec3) {
 		.x = vec.x * scale,
 		.y = vec.y * scale,
-		.z = vec.z * scale
+		.z = vec.z * scale,
 	};
 }
 
@@ -135,7 +135,7 @@ ROSE_Vec3 ROSE_Vec3Cross(const ROSE_Vec3 vec_a, const ROSE_Vec3 vec_b)
 	return (ROSE_Vec3) {
 		.x = (vec_a.y * vec_b.z) - (vec_a.z * vec_b.y),
 		.y = (vec_a.z * vec_b.x) - (vec_a.x * vec_b.z),
-		.z = (vec_a.x * vec_b.y) - (vec_a.y * vec_b.x)
+		.z = (vec_a.x * vec_b.y) - (vec_a.y * vec_b.x),
 	};
 }
 
@@ -180,7 +180,7 @@ ROSE_Quat ROSE_QuatNegate(const ROSE_Quat quat)
 		.w = -quat.w,
 		.x = -quat.x,
 		.y = -quat.y,
-		.z = -quat.z
+		.z = -quat.z,
 	};
 }
 
@@ -190,7 +190,7 @@ ROSE_Quat ROSE_QuatConjugate(const ROSE_Quat quat)
 		.w =  quat.w,
 		.x = -quat.x,
 		.y = -quat.y,
-		.z = -quat.z
+		.z = -quat.z,
 	};
 }
 
@@ -240,11 +240,12 @@ ROSE_Quat ROSE_QuatSLerp(const ROSE_Quat begin, ROSE_Quat end, const float t)
 ROSE_Quat ROSE_QuatNormalize(const ROSE_Quat quat)
 {
 	const float length = sqrtf(ROSE_QuatDot(quat, quat));
-	const float inverse = 1.0f / length;
 	
 	if (length < ROSE_EPSILON) {
 		return ROSE_QUAT_IDENTITY;
 	}
+	
+	const float inverse = 1.0f / length;
 	
 	return (ROSE_Quat) {
 		.w = quat.w * inverse,

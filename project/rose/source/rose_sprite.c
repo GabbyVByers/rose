@@ -103,16 +103,16 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 	};
 	
 	const ROSE_DrawUniforms uniforms = {
-		.tint = { color.r, color.g, color.b, color.a },
-		.uv_rect = {
+		.tint     = { color.r, color.g, color.b, color.a },
+		.uv_rect  = {
 			((float)sprite->tex_u + inset) / texture_width,
 			((float)sprite->tex_v + inset) / texture_height,
 			((float)sprite->tex_du - inset * 2.0f) / texture_width,
 			((float)sprite->tex_dv - inset * 2.0f) / texture_height,
 		},
-		.offset = { position.x, position.y },
-		.scale = { width, height },
-		.pivot = { pivot.x, pivot.y },
+		.offset   = { position.x, position.y },
+		.scale    = { width, height },
+		.pivot    = { pivot.x, pivot.y },
 		.rotation = rotation,
 	};
 	

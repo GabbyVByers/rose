@@ -20,7 +20,7 @@ ROSE_Shape* ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, const unsigned count
 	
 	*shape = (ROSE_Shape) {
 		.buffer = ROSE__VertexBufferCreate(size),
-		.count = count,
+		.count  = count,
 	};
 	
 	ROSE__VertexBufferUpload(shape->buffer, vertices, size);

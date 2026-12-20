@@ -61,7 +61,7 @@ ROSE_Image* ROSE_ImageLoadPNG(const char* path)
 	ROSE_Image* image = malloc(sizeof(ROSE_Image));
 	ROSE_ASSERT(image != nullptr);
 	
-	*image = (ROSE_Image){
+	*image = (ROSE_Image) {
 		.width  = (unsigned)width,
 		.height = (unsigned)height,
 		.pixels = pixels,

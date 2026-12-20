@@ -139,7 +139,7 @@ void ROSE__PathFree(char* path)
 	SDL_free(path);
 }
 
-void ROSE__ShaderLoad(const char* path, const uint8_t** out_code, size_t* out_size)
+void ROSE__ShaderLoad(const char* path, uint8_t** out_code, size_t* out_size)
 {
 	ROSE_ASSERT(path != nullptr);
 	ROSE_ASSERT(out_code != nullptr);
@@ -161,7 +161,7 @@ void ROSE__ShaderLoad(const char* path, const uint8_t** out_code, size_t* out_si
 	*out_size = size;
 }
 
-SDL_GPUShader* ROSE__ShaderCreate(const uint8_t* code, const size_t size, const SDL_GPUShaderStage stage, const uint32_t num_samplers, const uint32_t uniform_count)
+SDL_GPUShader* ROSE__ShaderCreate(const uint8_t* code, const size_t size, const SDL_GPUShaderStage stage, const uint32_t sampler_count, const uint32_t uniform_count)
 {
 	const SDL_GPUShaderCreateInfo info = {
 		.code_size = size,
@@ -169,7 +169,7 @@ SDL_GPUShader* ROSE__ShaderCreate(const uint8_t* code, const size_t size, const 
 		.entrypoint = "main",
 		.format = SDL_GPU_SHADERFORMAT_SPIRV,
 		.stage = stage,
-		.num_samplers = num_samplers,
+		.num_samplers = sampler_count,
 		.num_uniform_buffers = uniform_count,
 	};
 	
@@ -187,23 +187,23 @@ void ROSE__PipelinesCreate(void)
 		[ROSE_POINTS]    = SDL_GPU_PRIMITIVETYPE_POINTLIST,
 	};
 	
-	const uint8_t* vertex_2d_code;
+	uint8_t* vertex_2d_code;
 	size_t vertex_2d_size;
 	ROSE__ShaderLoad("shaders/rose.vert.spv", &vertex_2d_code, &vertex_2d_size);
 	SDL_GPUShader* vertex_2d_shader = ROSE__ShaderCreate(vertex_2d_code, vertex_2d_size, SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
-	SDL_free((void*)vertex_2d_code);
+	SDL_free(vertex_2d_code);
 	
-	const uint8_t* vertex_3d_code;
+	uint8_t* vertex_3d_code;
 	size_t vertex_3d_size;
 	ROSE__ShaderLoad("shaders/rose3d.vert.spv", &vertex_3d_code, &vertex_3d_size);
 	SDL_GPUShader* vertex_3d_shader = ROSE__ShaderCreate(vertex_3d_code, vertex_3d_size, SDL_GPU_SHADERSTAGE_VERTEX, 0, 1);
-	SDL_free((void*)vertex_3d_code);
+	SDL_free(vertex_3d_code);
 	
-	const uint8_t* fragment_code;
+	uint8_t* fragment_code;
 	size_t fragment_size;
 	ROSE__ShaderLoad("shaders/rose.frag.spv", &fragment_code, &fragment_size);
 	SDL_GPUShader* fragment_shader = ROSE__ShaderCreate(fragment_code, fragment_size, SDL_GPU_SHADERSTAGE_FRAGMENT, 1, 0);
-	SDL_free((void*)fragment_code);
+	SDL_free(fragment_code);
 	
 	const SDL_GPUVertexBufferDescription vertex_buffer_2d = {
 		.slot = 0,

@@ -8,6 +8,7 @@
 bool ROSE_MousePressing(const ROSE_MouseButton button)
 {
 	ROSE_CHECK_ALIVE(true);
+	
 	ROSE_ASSERT(button >= ROSE_MOUSE_LEFT && button <= ROSE_MOUSE_X2);
 	
 	return (SDL_GetMouseState(nullptr, nullptr) & SDL_BUTTON_MASK(button)) != 0;
@@ -16,6 +17,7 @@ bool ROSE_MousePressing(const ROSE_MouseButton button)
 bool ROSE_MousePressed(const ROSE_MouseButton button)
 {
 	ROSE_CHECK_ALIVE(true);
+	
 	ROSE_ASSERT(button >= ROSE_MOUSE_LEFT && button <= ROSE_MOUSE_X2);
 	
 	return rose__mouse_pressed[button];
@@ -24,6 +26,7 @@ bool ROSE_MousePressed(const ROSE_MouseButton button)
 bool ROSE_MouseReleased(const ROSE_MouseButton button)
 {
 	ROSE_CHECK_ALIVE(true);
+	
 	ROSE_ASSERT(button >= ROSE_MOUSE_LEFT && button <= ROSE_MOUSE_X2);
 	
 	return rose__mouse_released[button];
@@ -74,6 +77,7 @@ void ROSE_MouseCursorReveal(void)
 bool ROSE_KeyboardPressing(const ROSE_Scancode scancode)
 {
 	ROSE_CHECK_ALIVE(true);
+	
 	ROSE_ASSERT((unsigned)scancode < SDL_SCANCODE_COUNT);
 	
 	return SDL_GetKeyboardState(nullptr)[scancode];
@@ -82,6 +86,7 @@ bool ROSE_KeyboardPressing(const ROSE_Scancode scancode)
 bool ROSE_KeyboardPressed(const ROSE_Scancode scancode)
 {
 	ROSE_CHECK_ALIVE(true);
+	
 	ROSE_ASSERT((unsigned)scancode < SDL_SCANCODE_COUNT);
 	
 	return rose__key_pressed[scancode];
@@ -90,6 +95,7 @@ bool ROSE_KeyboardPressed(const ROSE_Scancode scancode)
 bool ROSE_KeyboardReleased(const ROSE_Scancode scancode)
 {
 	ROSE_CHECK_ALIVE(true);
+	
 	ROSE_ASSERT((unsigned)scancode < SDL_SCANCODE_COUNT);
 	
 	return rose__key_released[scancode];
