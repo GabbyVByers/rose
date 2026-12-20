@@ -18,6 +18,6 @@ layout(set = 2, binding = 0) uniform sampler2D tex;
 
 void main()
 {
-	out_color = texture(tex, in_uv) * in_color;
+	out_color = texture(tex, in_uv) * vec4(in_color.rgb * in_color.a, in_color.a);
 }
 

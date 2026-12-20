@@ -87,6 +87,13 @@ void ROSE_ShapeDraw(const ROSE_Shape* shape, const ROSE_Draw2D draw)
 		texture->handle :
 		rose__white_texture;
 	
-	ROSE__Draw(shape->buffer, shape->count, primitive, handle, rose__nearest_sampler, uniforms);
+	const ROSE_TextureOptions options =
+		(texture != nullptr) ?
+		texture->options :
+		ROSE_TEXTURE_DEFAULT;
+	
+	SDL_GPUSampler* sampler = rose__samplers[options.filter][options.wrap];
+	
+	ROSE__Draw(shape->buffer, shape->count, primitive, handle, sampler, uniforms);
 }
 

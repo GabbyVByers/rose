@@ -16,6 +16,18 @@ typedef enum ROSE_Primitive {
 	ROSE_PRIMITIVE_COUNT,
 } ROSE_Primitive;
 
+typedef enum ROSE_Filter {
+	ROSE_FILTER_NEAREST,
+	ROSE_FILTER_LINEAR,
+	ROSE_FILTER_COUNT,
+} ROSE_Filter;
+
+typedef enum ROSE_Wrap {
+	ROSE_WRAP_CLAMP,
+	ROSE_WRAP_REPEAT,
+	ROSE_WRAP_COUNT,
+} ROSE_Wrap;
+
 typedef enum ROSE_MouseButton {
 	ROSE_MOUSE_LEFT   = SDL_BUTTON_LEFT,
 	ROSE_MOUSE_MIDDLE = SDL_BUTTON_MIDDLE,

@@ -89,7 +89,14 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 	const float texture_width = (float)texture->width;
 	const float texture_height = (float)texture->height;
 	
-	constexpr float inset = 0.01f;
+	const ROSE_Filter filter = texture->options.filter;
+	const bool whole = (sprite->tex_du == texture->width) && (sprite->tex_dv == texture->height);
+	
+	const float inset =
+		(filter == ROSE_FILTER_NEAREST) ? 0.01f :
+		(whole) ? 0.0f :
+		0.5f;
+	
 	const ROSE_Color color = draw.color;
 	const ROSE_Vec2 position = draw.position;
 	const float scale = draw.scale;
@@ -116,6 +123,8 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 		.rotation = rotation,
 	};
 	
-	ROSE__Draw(rose__quad_buffer, ROSE_VERTICES_PER_QUAD, ROSE_TRIANGLES, texture->handle, rose__nearest_sampler, uniforms);
+	SDL_GPUSampler* sampler = rose__samplers[filter][ROSE_WRAP_CLAMP];
+	
+	ROSE__Draw(rose__quad_buffer, ROSE_VERTICES_PER_QUAD, ROSE_TRIANGLES, texture->handle, sampler, uniforms);
 }
 

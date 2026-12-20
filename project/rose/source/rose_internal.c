@@ -10,41 +10,50 @@ static constexpr uint32_t ROSE_UPLOAD_BUFFER_SIZE = 1024u * 1024u;
 
 static SDL_GPUTransferBuffer* rose__transfer_create(uint32_t);
 static void rose__transfer_write(SDL_GPUTransferBuffer*, const void*, uint32_t, bool);
+static void rose__transfer_write_pixels(SDL_GPUTransferBuffer*, const uint32_t*, size_t);
 
-SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, const unsigned width, const unsigned height)
+SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, const unsigned width, const unsigned height, const bool mipmaps)
 {
 	ROSE_ASSERT(pixels != nullptr);
 	ROSE_ASSERT(width != 0 && height != 0);
 	
+	SDL_GPUTextureUsageFlags usage = SDL_GPU_TEXTUREUSAGE_SAMPLER;
+	uint32_t levels = 1;
+	
+	if (mipmaps) {
+		usage |= SDL_GPU_TEXTUREUSAGE_COLOR_TARGET;
+		levels += (uint32_t)SDL_MostSignificantBitIndex32((width > height) ? width : height);
+	}
+	
 	const SDL_GPUTextureCreateInfo texture_info = {
 		.type = SDL_GPU_TEXTURETYPE_2D,
 		.format = SDL_GPU_TEXTUREFORMAT_R8G8B8A8_UNORM,
-		.usage = SDL_GPU_TEXTUREUSAGE_SAMPLER,
+		.usage = usage,
 		.width = width,
 		.height = height,
 		.layer_count_or_depth = 1,
-		.num_levels = 1,
+		.num_levels = levels,
 	};
 	
 	SDL_GPUTexture* texture;
 	SDL_CHECK(texture = SDL_CreateGPUTexture(rose__device, &texture_info));
 	
-	ROSE__TextureUpload(texture, pixels, width, height);
+	ROSE__TextureUpload(texture, pixels, width, height, mipmaps);
 	
 	return texture;
 }
 
-void ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, const unsigned width, const unsigned height)
+void ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, const unsigned width, const unsigned height, const bool mipmaps)
 {
 	ROSE_ASSERT(texture != nullptr);
 	ROSE_ASSERT(pixels != nullptr);
 	ROSE_ASSERT(width != 0 && height != 0);
 	ROSE_ASSERT(height <= UINT32_MAX / sizeof(uint32_t) / width);
 	
-	const uint32_t size = (uint32_t)((size_t)width * height * sizeof(uint32_t));
+	const size_t count = (size_t)width * height;
 	
-	SDL_GPUTransferBuffer* transfer = rose__transfer_create(size);
-	rose__transfer_write(transfer, pixels, size, false);
+	SDL_GPUTransferBuffer* transfer = rose__transfer_create((uint32_t)(count * sizeof(uint32_t)));
+	rose__transfer_write_pixels(transfer, pixels, count);
 	
 	const SDL_GPUTextureTransferInfo source = {
 		.transfer_buffer = transfer,
@@ -65,6 +74,11 @@ void ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, const 
 	SDL_CHECK(copy_pass = SDL_BeginGPUCopyPass(command_buffer));
 	SDL_UploadToGPUTexture(copy_pass, &source, &destination, true);
 	SDL_EndGPUCopyPass(copy_pass);
+	
+	if (mipmaps && (width > 1 || height > 1)) {
+		SDL_GenerateMipmapsForGPUTexture(command_buffer, texture);
+	}
+	
 	SDL_CHECK(SDL_SubmitGPUCommandBuffer(command_buffer));
 	
 	SDL_ReleaseGPUTransferBuffer(rose__device, transfer);
@@ -262,7 +276,7 @@ void ROSE__PipelinesCreate(void)
 	const SDL_GPUColorTargetDescription color_target = {
 		.format = SDL_GetGPUSwapchainTextureFormat(rose__device, rose__window),
 		.blend_state = {
-			.src_color_blendfactor = SDL_GPU_BLENDFACTOR_SRC_ALPHA,
+			.src_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE,
 			.dst_color_blendfactor = SDL_GPU_BLENDFACTOR_ONE_MINUS_SRC_ALPHA,
 			.color_blend_op = SDL_GPU_BLENDOP_ADD,
 			.src_alpha_blendfactor = SDL_GPU_BLENDFACTOR_ONE,
@@ -385,6 +399,24 @@ static void rose__transfer_write(SDL_GPUTransferBuffer* transfer, const void* da
 	void* mapped;
 	SDL_CHECK(mapped = SDL_MapGPUTransferBuffer(rose__device, transfer, cycle));
 	memcpy(mapped, data, size);
+	SDL_UnmapGPUTransferBuffer(rose__device, transfer);
+}
+
+static void rose__transfer_write_pixels(SDL_GPUTransferBuffer* transfer, const uint32_t* pixels, const size_t count)
+{
+	uint32_t* mapped;
+	SDL_CHECK(mapped = SDL_MapGPUTransferBuffer(rose__device, transfer, false));
+	
+	for (size_t i = 0; i < count; i++) {
+		const uint32_t pixel = pixels[i];
+		const uint32_t alpha = pixel >> 24;
+		const uint32_t red   = ((pixel & 0xFF) * alpha + 127) / 255;
+		const uint32_t green = (((pixel >> 8) & 0xFF) * alpha + 127) / 255;
+		const uint32_t blue  = (((pixel >> 16) & 0xFF) * alpha + 127) / 255;
+		
+		mapped[i] = red | (green << 8) | (blue << 16) | (alpha << 24);
+	}
+	
 	SDL_UnmapGPUTransferBuffer(rose__device, transfer);
 }
 

@@ -102,6 +102,7 @@ static constexpr unsigned ROSE_FONT_GLYPH_COUNT    = 256u;
 static constexpr unsigned ROSE_MOUSE_BUTTON_COUNT  = SDL_BUTTON_X2 + 1u;
 static constexpr uint64_t ROSE_FPS_INTERVAL_NS     = SDL_NS_PER_SECOND / 2;
 static constexpr unsigned ROSE_MIN_SCREEN_SIZE     = 32u;
+static constexpr float    ROSE_SAMPLER_MAX_LOD     = 1000.0f;
 
 ROSE_GLOBAL(bool, rose__alive)
 ROSE_GLOBAL(bool, rose__frame)
@@ -138,8 +139,7 @@ ROSE_GLOBAL(uint32_t, rose__depth_height)
 ROSE_GLOBAL(SDL_GPUGraphicsPipeline*, rose__pipelines_2d[ROSE_PRIMITIVE_COUNT])
 ROSE_GLOBAL(SDL_GPUGraphicsPipeline*, rose__pipelines_3d[ROSE_PRIMITIVE_COUNT])
 ROSE_GLOBAL(SDL_GPUGraphicsPipeline*, rose__bound_pipeline)
-ROSE_GLOBAL(SDL_GPUSampler*, rose__nearest_sampler)
-ROSE_GLOBAL(SDL_GPUSampler*, rose__linear_sampler)
+ROSE_GLOBAL(SDL_GPUSampler*, rose__samplers[ROSE_FILTER_COUNT][ROSE_WRAP_COUNT])
 ROSE_GLOBAL(SDL_GPUTexture*, rose__white_texture)
 ROSE_GLOBAL(SDL_GPUBuffer*, rose__quad_buffer)
 ROSE_GLOBAL(SDL_GPUTransferBuffer*, rose__upload_buffer)
@@ -177,6 +177,7 @@ typedef struct ROSE_Texture {
 	unsigned width;
 	unsigned height;
 	unsigned sprites;
+	ROSE_TextureOptions options;
 	SDL_GPUTexture* handle;
 } ROSE_Texture;
 
@@ -232,8 +233,8 @@ typedef struct ROSE_Mesh {
 	SDL_GPUBuffer* buffer;
 } ROSE_Mesh;
 
-SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, unsigned width, unsigned height);
-void            ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, unsigned width, unsigned height);
+SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, unsigned width, unsigned height, bool mipmaps);
+void            ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, unsigned width, unsigned height, bool mipmaps);
 SDL_GPUBuffer*  ROSE__VertexBufferCreate(uint32_t size);
 void            ROSE__VertexBufferGrow(SDL_GPUBuffer** buffer, unsigned* capacity, unsigned count, size_t stride);
 void            ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, uint32_t size);

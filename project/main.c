@@ -80,7 +80,7 @@ typedef struct CHESS_RenderState {
 static CHESS_RenderState* CHESS_RenderStateCreate(void)
 {
 	ROSE_Image*   ichessboard = ROSE_ImageLoadPNG("assets/textures/chessboard/chessboard.png");
-	ROSE_Texture* tchessboard = ROSE_TextureCreate(ichessboard);
+	ROSE_Texture* tchessboard = ROSE_TextureCreate(ichessboard, ROSE_TEXTURE_DEFAULT);
 	ROSE_Sprite*  chessboard  = ROSE_SpriteCreate(tchessboard);
 	ROSE_ImageDestroy(ichessboard);
 	
@@ -95,7 +95,7 @@ static CHESS_RenderState* CHESS_RenderStateCreate(void)
 	for (unsigned i = 0; i < CHESS_SPRITE_COUNT; i++) {
 		const char* asset = chessmen_assets[i];
 		ROSE_Image* image = ROSE_ImageLoadPNG(asset);
-		ROSE_Texture* texture = ROSE_TextureCreate(image);
+		ROSE_Texture* texture = ROSE_TextureCreate(image, ROSE_TEXTURE_DEFAULT);
 		ROSE_Sprite* sprite = ROSE_SpriteCreate(texture);
 		render->chessmen[i] = sprite;
 		render->tchessmen[i] = texture;

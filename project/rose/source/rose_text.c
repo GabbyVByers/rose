@@ -126,7 +126,9 @@ void ROSE_TextDraw(const ROSE_Text* text, const ROSE_Draw2D draw)
 		.rotation = rotation,
 	};
 	
-	ROSE__Draw(text->buffer, text->count, ROSE_TRIANGLES, text->font->atlas.handle, rose__linear_sampler, uniforms);
+	SDL_GPUSampler* sampler = rose__samplers[ROSE_FILTER_LINEAR][ROSE_WRAP_CLAMP];
+	
+	ROSE__Draw(text->buffer, text->count, ROSE_TRIANGLES, text->font->atlas.handle, sampler, uniforms);
 }
 
 static uint32_t rose__next_character(const char** string)

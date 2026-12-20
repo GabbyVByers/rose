@@ -171,7 +171,7 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 	}
 	
 	font->atlas = (ROSE_Texture) {
-		.handle = ROSE__TextureCreate(pixels, atlas_width, atlas_height),
+		.handle = ROSE__TextureCreate(pixels, atlas_width, atlas_height, false),
 		.width  = atlas_width,
 		.height = atlas_height,
 	};

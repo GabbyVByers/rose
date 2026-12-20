@@ -54,6 +54,12 @@ typedef struct ROSE_Vertex3D {
 	ROSE_Color color;
 } ROSE_Vertex3D;
 
+typedef struct ROSE_TextureOptions {
+	ROSE_Filter filter;
+	ROSE_Wrap wrap;
+	bool mipmaps;
+} ROSE_TextureOptions;
+
 typedef struct ROSE_Draw2D {
 	ROSE_Vec2 position;
 	float scale;
@@ -90,6 +96,12 @@ static constexpr ROSE_Color ROSE_COLOR_CYAN   = { .r = 0.0f, .g = 1.0f, .b = 1.0
 static constexpr ROSE_Color ROSE_COLOR_PURPLE = { .r = 1.0f, .g = 0.0f, .b = 1.0f, .a = 1.0f };
 static constexpr ROSE_Color ROSE_COLOR_YELLOW = { .r = 1.0f, .g = 1.0f, .b = 0.0f, .a = 1.0f };
 static constexpr ROSE_Color ROSE_COLOR_TRANS  = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.0f };
+
+static constexpr ROSE_TextureOptions ROSE_TEXTURE_DEFAULT = {
+	.filter      = ROSE_FILTER_NEAREST,
+	.wrap        = ROSE_WRAP_CLAMP,
+	.mipmaps     = false,
+};
 
 static constexpr ROSE_Draw2D ROSE_DRAW2D_DEFAULT = {
 	.position    = ROSE_VEC2_ZERO,
@@ -159,7 +171,7 @@ void ROSE_Quit(void);
 [[nodiscard]] uint32_t*     ROSE_ImageCopyPixels(const ROSE_Image* image);
               void          ROSE_ImageFreePixels(void* pixels);
 
-[[nodiscard]] ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image);
+[[nodiscard]] ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image, ROSE_TextureOptions options);
               void          ROSE_TextureDestroy(ROSE_Texture* texture);
               void          ROSE_TextureUpdate(ROSE_Texture* texture, const ROSE_Image* image);
 

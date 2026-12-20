@@ -52,24 +52,39 @@ void ROSE_Init(const char* title, unsigned width, unsigned height)
 	
 	ROSE__PipelinesCreate();
 	
-	SDL_GPUSamplerCreateInfo sampler_info = {
-		.min_filter     = SDL_GPU_FILTER_NEAREST,
-		.mag_filter     = SDL_GPU_FILTER_NEAREST,
-		.mipmap_mode    = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST,
-		.address_mode_u = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
-		.address_mode_v = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
-		.address_mode_w = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
+	constexpr SDL_GPUFilter filters[ROSE_FILTER_COUNT] = {
+		[ROSE_FILTER_NEAREST] = SDL_GPU_FILTER_NEAREST,
+		[ROSE_FILTER_LINEAR]  = SDL_GPU_FILTER_LINEAR,
 	};
 	
-	SDL_CHECK(rose__nearest_sampler = SDL_CreateGPUSampler(rose__device, &sampler_info));
+	constexpr SDL_GPUSamplerMipmapMode mipmap_modes[ROSE_FILTER_COUNT] = {
+		[ROSE_FILTER_NEAREST] = SDL_GPU_SAMPLERMIPMAPMODE_NEAREST,
+		[ROSE_FILTER_LINEAR]  = SDL_GPU_SAMPLERMIPMAPMODE_LINEAR,
+	};
 	
-	sampler_info.min_filter = SDL_GPU_FILTER_LINEAR;
-	sampler_info.mag_filter = SDL_GPU_FILTER_LINEAR;
+	constexpr SDL_GPUSamplerAddressMode address_modes[ROSE_WRAP_COUNT] = {
+		[ROSE_WRAP_CLAMP]  = SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE,
+		[ROSE_WRAP_REPEAT] = SDL_GPU_SAMPLERADDRESSMODE_REPEAT,
+	};
 	
-	SDL_CHECK(rose__linear_sampler = SDL_CreateGPUSampler(rose__device, &sampler_info));
+	for (unsigned filter = 0; filter < ROSE_FILTER_COUNT; filter++) {
+		for (unsigned wrap = 0; wrap < ROSE_WRAP_COUNT; wrap++) {
+			const SDL_GPUSamplerCreateInfo sampler_info = {
+				.min_filter     = filters[filter],
+				.mag_filter     = filters[filter],
+				.mipmap_mode    = mipmap_modes[filter],
+				.address_mode_u = address_modes[wrap],
+				.address_mode_v = address_modes[wrap],
+				.address_mode_w = address_modes[wrap],
+				.max_lod        = ROSE_SAMPLER_MAX_LOD,
+			};
+			
+			SDL_CHECK(rose__samplers[filter][wrap] = SDL_CreateGPUSampler(rose__device, &sampler_info));
+		}
+	}
 	
 	static constexpr uint32_t white = 0xFFFF'FFFFu;
-	rose__white_texture = ROSE__TextureCreate(&white, 1, 1);
+	rose__white_texture = ROSE__TextureCreate(&white, 1, 1, false);
 	
 	static constexpr ROSE_Vertex2D quad[ROSE_VERTICES_PER_QUAD] = {
 		{ .position = { .x = 0.0f, .y = 0.0f }, .texcoords = { .x = 0.0f, .y = 0.0f }, .color = ROSE_COLOR_WHITE },
@@ -111,8 +126,13 @@ void ROSE_Quit(void)
 	SDL_ReleaseGPUTransferBuffer(rose__device, rose__upload_buffer);
 	SDL_ReleaseGPUBuffer(rose__device, rose__quad_buffer);
 	SDL_ReleaseGPUTexture(rose__device, rose__white_texture);
-	SDL_ReleaseGPUSampler(rose__device, rose__nearest_sampler);
-	SDL_ReleaseGPUSampler(rose__device, rose__linear_sampler);
+	
+	for (unsigned filter = 0; filter < ROSE_FILTER_COUNT; filter++) {
+		for (unsigned wrap = 0; wrap < ROSE_WRAP_COUNT; wrap++) {
+			SDL_ReleaseGPUSampler(rose__device, rose__samplers[filter][wrap]);
+			rose__samplers[filter][wrap] = nullptr;
+		}
+	}
 	
 	for (unsigned i = 0; i < ROSE_PRIMITIVE_COUNT; i++) {
 		SDL_ReleaseGPUGraphicsPipeline(rose__device, rose__pipelines_2d[i]);
@@ -140,8 +160,6 @@ void ROSE_Quit(void)
 	rose__depth_height = 0;
 	
 	rose__bound_pipeline = nullptr;
-	rose__nearest_sampler = nullptr;
-	rose__linear_sampler = nullptr;
 	rose__white_texture = nullptr;
 	rose__quad_buffer = nullptr;
 	rose__upload_buffer = nullptr;

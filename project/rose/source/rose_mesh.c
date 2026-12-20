@@ -92,13 +92,18 @@ void ROSE_MeshDraw(const ROSE_Mesh* mesh, const ROSE_Draw3D draw, const ROSE_Cam
 		texture->handle :
 		rose__white_texture;
 	
+	const ROSE_TextureOptions options =
+		(texture != nullptr) ?
+		texture->options :
+		ROSE_TEXTURE_DEFAULT;
+	
 	const SDL_GPUBufferBinding buffer_binding = {
 		.buffer = mesh->buffer,
 	};
 	
 	const SDL_GPUTextureSamplerBinding sampler_binding = {
 		.texture = handle,
-		.sampler = rose__nearest_sampler,
+		.sampler = rose__samplers[options.filter][options.wrap],
 	};
 	
 	ROSE__PipelineBind(rose__pipelines_3d[primitive]);
