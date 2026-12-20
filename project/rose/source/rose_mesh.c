@@ -26,7 +26,7 @@ ROSE_Mesh* ROSE_MeshCreate(const ROSE_Vertex3D* vertices, const unsigned count)
 	
 	ROSE__VertexBufferUpload(mesh->buffer, vertices, size);
 	
-	rose__mesh_count++;
+	ROSE__DebugTrackAdd(&mesh->track, "mesh");
 	
 	return mesh;
 }
@@ -40,9 +40,8 @@ void ROSE_MeshDestroy(ROSE_Mesh* mesh)
 	}
 	
 	SDL_ReleaseGPUBuffer(rose__device, mesh->buffer);
+	ROSE__DebugTrackRemove(&mesh->track);
 	free(mesh);
-	
-	rose__mesh_count--;
 }
 
 void ROSE_MeshUpdate(ROSE_Mesh* mesh, const ROSE_Vertex3D* vertices, const unsigned count)

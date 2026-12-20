@@ -24,7 +24,7 @@ ROSE_Sprite* ROSE_SpriteCreate(ROSE_Texture* texture)
 	
 	texture->sprites++;
 	
-	rose__sprite_count++;
+	ROSE__DebugTrackAdd(&sprite->track, "sprite");
 	
 	return sprite;
 }
@@ -39,9 +39,8 @@ void ROSE_SpriteDestroy(ROSE_Sprite* sprite)
 	
 	sprite->texture->sprites--;
 	
+	ROSE__DebugTrackRemove(&sprite->track);
 	free(sprite);
-	
-	rose__sprite_count--;
 }
 
 void ROSE_SpriteRegion(ROSE_Sprite* sprite, const unsigned xpos, const unsigned ypos, const unsigned width, const unsigned height)

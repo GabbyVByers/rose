@@ -18,16 +18,6 @@
 #include <string.h>
 #include <limits.h>
 
-#ifdef NDEBUG
-#ifndef ROSE_RELEASE
-#define ROSE_RELEASE
-#endif
-#else
-#ifndef ROSE_DEBUG
-#define ROSE_DEBUG
-#endif
-#endif
-
 #define SDL_CHECK(expr)                               \
 do { if (!((expr))) {                                 \
 	fprintf(stderr, "> SDL CHECK FAILED\n");          \
@@ -63,24 +53,16 @@ do { if (rose__frame != (expected)) {                 \
 	exit(EXIT_FAILURE);                               \
 }} while (0)
 
-#define PNG_CHECK(expr)                                                      \
+#define PNG_CHECK(expr, path)                                                \
 do { const int rose___status = (expr); if (rose___status != PNG_SUCCESS) {   \
-	fprintf(stderr, "> PNG CHECK FAILED\n");                                 \
-	fprintf(stderr, "> MSSG: %s\n", png_error(rose___status));               \
-	fprintf(stderr, "> EXPR: %s\n", #expr);                                  \
-	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);                          \
-	fprintf(stderr, "> LINE: %d\n", __LINE__);                               \
-	exit(EXIT_FAILURE);                                                      \
+	ROSE__DebugFileFail("PNG", png_error(rose___status),                     \
+	(path), #expr, __FILE_NAME__, __LINE__);                                 \
 }} while (0)
 
-#define FONT_CHECK(expr)                                                     \
+#define FONT_CHECK(expr, path)                                               \
 do { const int rose___status = (expr); if (rose___status != FONT_SUCCESS) {  \
-	fprintf(stderr, "> FONT CHECK FAILED\n");                                \
-	fprintf(stderr, "> MSSG: %s\n", font_error(rose___status));              \
-	fprintf(stderr, "> EXPR: %s\n", #expr);                                  \
-	fprintf(stderr, "> FILE: %s\n", __FILE_NAME__);                          \
-	fprintf(stderr, "> LINE: %d\n", __LINE__);                               \
-	exit(EXIT_FAILURE);                                                      \
+	ROSE__DebugFileFail("FONT", font_error(rose___status),                   \
+	(path), #expr, __FILE_NAME__, __LINE__);                                 \
 }} while (0)
 
 #ifdef min
@@ -144,13 +126,6 @@ ROSE_GLOBAL(SDL_GPUTexture*, rose__white_texture)
 ROSE_GLOBAL(SDL_GPUBuffer*, rose__quad_buffer)
 ROSE_GLOBAL(SDL_GPUTransferBuffer*, rose__upload_buffer)
 
-ROSE_GLOBAL(unsigned, rose__texture_count)
-ROSE_GLOBAL(unsigned, rose__shape_count)
-ROSE_GLOBAL(unsigned, rose__sprite_count)
-ROSE_GLOBAL(unsigned, rose__font_count)
-ROSE_GLOBAL(unsigned, rose__text_count)
-ROSE_GLOBAL(unsigned, rose__mesh_count)
-
 typedef struct ROSE_DrawUniforms {
 	float tint[4];
 	float uv_rect[4];
@@ -167,10 +142,20 @@ typedef struct ROSE_MeshUniforms {
 	float tint[4];
 } ROSE_MeshUniforms;
 
+typedef struct ROSE_Track {
+	struct ROSE_Track* next;
+	struct ROSE_Track* prev;
+	const char* kind;
+	const char* file;
+	int line;
+	unsigned count;
+} ROSE_Track;
+
 typedef struct ROSE_Image {
 	unsigned width;
 	unsigned height;
 	uint32_t* pixels;
+	ROSE_Track track;
 } ROSE_Image;
 
 typedef struct ROSE_Texture {
@@ -179,12 +164,14 @@ typedef struct ROSE_Texture {
 	unsigned sprites;
 	ROSE_TextureOptions options;
 	SDL_GPUTexture* handle;
+	ROSE_Track track;
 } ROSE_Texture;
 
 typedef struct ROSE_Shape {
 	unsigned count;
 	unsigned capacity;
 	SDL_GPUBuffer* buffer;
+	ROSE_Track track;
 } ROSE_Shape;
 
 typedef struct ROSE_Sprite {
@@ -193,6 +180,7 @@ typedef struct ROSE_Sprite {
 	unsigned tex_du;
 	unsigned tex_dv;
 	ROSE_Texture* texture;
+	ROSE_Track track;
 } ROSE_Sprite;
 
 typedef struct ROSE_Glyph {
@@ -216,6 +204,7 @@ typedef struct ROSE_Font {
 	ROSE_Glyph glyphs[ROSE_FONT_GLYPH_COUNT];
 	ROSE_Glyph missing;
 	ROSE_Texture atlas;
+	ROSE_Track track;
 } ROSE_Font;
 
 typedef struct ROSE_Text {
@@ -225,12 +214,14 @@ typedef struct ROSE_Text {
 	unsigned count;
 	unsigned width;
 	unsigned height;
+	ROSE_Track track;
 } ROSE_Text;
 
 typedef struct ROSE_Mesh {
 	unsigned count;
 	unsigned capacity;
 	SDL_GPUBuffer* buffer;
+	ROSE_Track track;
 } ROSE_Mesh;
 
 SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, unsigned width, unsigned height, bool mipmaps);
@@ -245,6 +236,11 @@ SDL_GPUShader*  ROSE__ShaderCreate(const uint8_t* code, size_t size, SDL_GPUShad
 void            ROSE__PipelinesCreate(void);
 void            ROSE__PipelineBind(SDL_GPUGraphicsPipeline* pipeline);
 void            ROSE__Draw(SDL_GPUBuffer* buffer, unsigned count, ROSE_Primitive primitive, SDL_GPUTexture* texture, SDL_GPUSampler* sampler, ROSE_DrawUniforms uniforms);
+
+void            ROSE__DebugTrackAdd(ROSE_Track* track, const char* kind);
+void            ROSE__DebugTrackRemove(const ROSE_Track* track);
+void            ROSE__DebugTrackReport(void);
+void            ROSE__DebugFileFail(const char* kind, const char* message, const char* path, const char* expr, const char* file, int line);
 
 #endif /* ROSE_INTERNAL_HEADER_GUARD */
 

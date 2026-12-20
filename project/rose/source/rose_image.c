@@ -33,6 +33,8 @@ ROSE_Image* ROSE_ImageCreate(const unsigned width, const unsigned height)
 		.pixels = pixels,
 	};
 	
+	ROSE__DebugTrackAdd(&image->track, "image");
+	
 	return image;
 }
 
@@ -42,6 +44,7 @@ void ROSE_ImageDestroy(ROSE_Image* image)
 		return;
 	}
 	
+	ROSE__DebugTrackRemove(&image->track);
 	free(image->pixels);
 	free(image);
 }
@@ -55,7 +58,7 @@ ROSE_Image* ROSE_ImageLoadPNG(const char* path)
 	uint32_t* pixels = nullptr;
 	
 	char* true_path = ROSE__PathResolve(path);
-	PNG_CHECK(png_decode(true_path, &width, &height, &pixels));
+	PNG_CHECK(png_decode(true_path, &width, &height, &pixels), true_path);
 	ROSE__PathFree(true_path);
 	
 	ROSE_Image* image = malloc(sizeof(ROSE_Image));
@@ -66,6 +69,8 @@ ROSE_Image* ROSE_ImageLoadPNG(const char* path)
 		.height = (unsigned)height,
 		.pixels = pixels,
 	};
+	
+	ROSE__DebugTrackAdd(&image->track, "image");
 	
 	return image;
 }
@@ -79,7 +84,7 @@ void ROSE_ImageSavePNG(const ROSE_Image* image, const char* path)
 	const uint32_t height = (uint32_t)image->height;
 	
 	char* true_path = ROSE__PathResolve(path);
-	PNG_CHECK(png_encode(true_path, width, height, image->pixels));
+	PNG_CHECK(png_encode(true_path, width, height, image->pixels), true_path);
 	ROSE__PathFree(true_path);
 }
 
@@ -155,11 +160,9 @@ void ROSE_ImageResize(ROSE_Image* image, const unsigned width, const unsigned he
 	
 	free(image->pixels);
 	
-	*image = (ROSE_Image) {
-		.width  = width,
-		.height = height,
-		.pixels = pixels,
-	};
+	image->width = width;
+	image->height = height;
+	image->pixels = pixels;
 }
 
 void ROSE_ImageSize(const ROSE_Image* image, unsigned* out_width, unsigned* out_height)

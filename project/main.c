@@ -7,9 +7,6 @@
 #include "stdio.h"
 #include "stdlib.h"
 
-//#define CHESS_ENGINE
-#ifdef CHESS_ENGINE
-
 constexpr static ROSE_Color CLEAR_COLOR = ROSE_COLOR_RGBA(50, 50, 50, 255);
 
 constexpr static unsigned CHESS_SQUARES_PER_COLUMN = 8u;
@@ -191,9 +188,9 @@ int main(void)
 	CHESS_RenderState* render = CHESS_RenderStateCreate();
 	
 	while (ROSE_WindowIsOpen()) {
-		ROSE_FrameClear(CLEAR_COLOR);
+		ROSE_WindowClearFrame(CLEAR_COLOR);
 		CHESS_RenderBoard(render, board);
-		ROSE_FrameRender();
+		ROSE_WindowRenderFrame();
 	}
 	
 	CHESS_BoardStateDestroy(board);
@@ -201,22 +198,4 @@ int main(void)
 	
 	ROSE_Quit();
 }
-
-#else
-
-#include "rose.h"
-
-int main(void)
-{
-	ROSE_Init("My Window", 1920, 1080);
-	
-	while (ROSE_WindowIsOpen()) {
-		ROSE_FrameClear(ROSE_COLOR_BLACK);
-		ROSE_FrameRender();
-	}
-	
-	ROSE_Quit();
-}
-
-#endif
 

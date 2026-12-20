@@ -10,6 +10,16 @@
 #include "rose_enums.h"
 #include <stdint.h>
 
+#ifdef NDEBUG
+#ifndef ROSE_RELEASE
+#define ROSE_RELEASE
+#endif
+#else
+#ifndef ROSE_DEBUG
+#define ROSE_DEBUG
+#endif
+#endif
+
 #define ROSE__PRINTF(FORMAT, ARGS) \
 __attribute__((format(gnu_printf, FORMAT, ARGS)))
 
@@ -20,12 +30,11 @@ __attribute__((format(gnu_printf, FORMAT, ARGS)))
 .b = (((float)(B)) / 255.0f),       \
 .a = (((float)(A)) / 255.0f), })
 
-#define ROSE_COLOR_RGBA_CONSTEXPR(R, G, B, A) \
-((constexpr ROSE_Color) {                     \
-.r = (((float)(R)) / 255.0f),                 \
-.g = (((float)(G)) / 255.0f),                 \
-.b = (((float)(B)) / 255.0f),                 \
-.a = (((float)(A)) / 255.0f), })
+#define ROSE_COLOR_RGBA_CONSTEXPR(R, G, B, A) { \
+.r = (((float)(R)) / 255.0f),                   \
+.g = (((float)(G)) / 255.0f),                   \
+.b = (((float)(B)) / 255.0f),                   \
+.a = (((float)(A)) / 255.0f), }
 
 typedef struct ROSE_Image   ROSE_Image;
 typedef struct ROSE_Texture ROSE_Texture;
@@ -87,23 +96,23 @@ typedef struct ROSE_Camera {
 	ROSE_Quat orientation;
 } ROSE_Camera;
 
-static constexpr ROSE_Color ROSE_COLOR_WHITE  = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_BLACK  = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_RED    = { .r = 1.0f, .g = 0.0f, .b = 0.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_GREEN  = { .r = 0.0f, .g = 1.0f, .b = 0.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_BLUE   = { .r = 0.0f, .g = 0.0f, .b = 1.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_CYAN   = { .r = 0.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_PURPLE = { .r = 1.0f, .g = 0.0f, .b = 1.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_YELLOW = { .r = 1.0f, .g = 1.0f, .b = 0.0f, .a = 1.0f };
-static constexpr ROSE_Color ROSE_COLOR_TRANS  = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.0f };
+constexpr static ROSE_Color ROSE_COLOR_WHITE  = ROSE_COLOR_RGBA_CONSTEXPR(255, 255, 255, 255);
+constexpr static ROSE_Color ROSE_COLOR_BLACK  = ROSE_COLOR_RGBA_CONSTEXPR(  0,   0,   0, 255);
+constexpr static ROSE_Color ROSE_COLOR_RED    = ROSE_COLOR_RGBA_CONSTEXPR(255,   0,   0, 255);
+constexpr static ROSE_Color ROSE_COLOR_GREEN  = ROSE_COLOR_RGBA_CONSTEXPR(  0, 255,   0, 255);
+constexpr static ROSE_Color ROSE_COLOR_BLUE   = ROSE_COLOR_RGBA_CONSTEXPR(  0,   0, 255, 255);
+constexpr static ROSE_Color ROSE_COLOR_CYAN   = ROSE_COLOR_RGBA_CONSTEXPR(  0, 255, 255, 255);
+constexpr static ROSE_Color ROSE_COLOR_PURPLE = ROSE_COLOR_RGBA_CONSTEXPR(255,   0, 255, 255);
+constexpr static ROSE_Color ROSE_COLOR_YELLOW = ROSE_COLOR_RGBA_CONSTEXPR(255, 255,   0, 255);
+constexpr static ROSE_Color ROSE_COLOR_TRANS  = ROSE_COLOR_RGBA_CONSTEXPR(255, 255, 255,   0);
 
-static constexpr ROSE_TextureOptions ROSE_TEXTURE_DEFAULT = {
+constexpr static ROSE_TextureOptions ROSE_TEXTURE_DEFAULT = {
 	.filter      = ROSE_FILTER_NEAREST,
 	.wrap        = ROSE_WRAP_CLAMP,
 	.mipmaps     = false,
 };
 
-static constexpr ROSE_Draw2D ROSE_DRAW2D_DEFAULT = {
+constexpr static ROSE_Draw2D ROSE_DRAW2D_DEFAULT = {
 	.position    = ROSE_VEC2_ZERO,
 	.scale       = 1.0f,
 	.rotation    = 0.0f,
@@ -113,7 +122,7 @@ static constexpr ROSE_Draw2D ROSE_DRAW2D_DEFAULT = {
 	.primitive   = ROSE_TRIANGLES,
 };
 
-static constexpr ROSE_Draw3D ROSE_DRAW3D_DEFAULT = {
+constexpr static ROSE_Draw3D ROSE_DRAW3D_DEFAULT = {
 	.position    = ROSE_VEC3_ZERO,
 	.scale       = 1.0f,
 	.orientation = ROSE_QUAT_IDENTITY,
@@ -122,7 +131,7 @@ static constexpr ROSE_Draw3D ROSE_DRAW3D_DEFAULT = {
 	.primitive   = ROSE_TRIANGLES,
 };
 
-static constexpr ROSE_Camera ROSE_CAMERA_DEFAULT = {
+constexpr static ROSE_Camera ROSE_CAMERA_DEFAULT = {
 	.fov_degrees = 70.0f,
 	.near_plane  = 0.1f,
 	.far_plane   = 100.0f,
@@ -141,11 +150,11 @@ void ROSE_Quit(void);
 [[nodiscard]] bool          ROSE_WindowMinimized(void);
 [[nodiscard]] bool          ROSE_WindowIsOpen(void);
 [[nodiscard]] float         ROSE_WindowFPS(void);
-[[nodiscard]] float         ROSE_FrameDelta(void);
-[[nodiscard]] double        ROSE_Time(void);
+[[nodiscard]] float         ROSE_WindowFrameDelta(void);
+[[nodiscard]] double        ROSE_WindowTime(void);
 [[nodiscard]] ROSE_Vec2     ROSE_WindowSize(void);
-              void          ROSE_FrameClear(ROSE_Color color);
-              void          ROSE_FrameRender(void);
+              void          ROSE_WindowClearFrame(ROSE_Color color);
+              void          ROSE_WindowRenderFrame(void);
 
 [[nodiscard]] bool          ROSE_MousePressing(ROSE_MouseButton button);
 [[nodiscard]] bool          ROSE_MousePressed(ROSE_MouseButton button);
@@ -155,6 +164,7 @@ void ROSE_Quit(void);
 [[nodiscard]] ROSE_Vec2     ROSE_MouseVelocity(void);
               void          ROSE_MouseCursorHide(void);
               void          ROSE_MouseCursorReveal(void);
+
 [[nodiscard]] bool          ROSE_KeyboardPressing(ROSE_Scancode scancode);
 [[nodiscard]] bool          ROSE_KeyboardPressed(ROSE_Scancode scancode);
 [[nodiscard]] bool          ROSE_KeyboardReleased(ROSE_Scancode scancode);
@@ -199,6 +209,23 @@ void ROSE_Quit(void);
               void          ROSE_MeshDestroy(ROSE_Mesh* mesh);
               void          ROSE_MeshUpdate(ROSE_Mesh* mesh, const ROSE_Vertex3D* vertices, unsigned count);
               void          ROSE_MeshDraw(const ROSE_Mesh* mesh, ROSE_Draw3D draw, ROSE_Camera camera);
+
+#ifndef ROSE_INTERNAL_HEADER_GUARD
+void ROSE__DebugCallSite(const char* file, int line);
+#ifdef ROSE_DEBUG
+#define ROSE__CALL(FUNCTION, ...) \
+(ROSE__DebugCallSite(__FILE_NAME__, __LINE__), FUNCTION(__VA_ARGS__))
+#define ROSE_ImageCreate(...)   ROSE__CALL(ROSE_ImageCreate, __VA_ARGS__)
+#define ROSE_ImageLoadPNG(...)  ROSE__CALL(ROSE_ImageLoadPNG, __VA_ARGS__)
+#define ROSE_ImageSavePNG(...)  ROSE__CALL(ROSE_ImageSavePNG, __VA_ARGS__)
+#define ROSE_TextureCreate(...) ROSE__CALL(ROSE_TextureCreate, __VA_ARGS__)
+#define ROSE_ShapeCreate(...)   ROSE__CALL(ROSE_ShapeCreate, __VA_ARGS__)
+#define ROSE_SpriteCreate(...)  ROSE__CALL(ROSE_SpriteCreate, __VA_ARGS__)
+#define ROSE_FontCreate(...)    ROSE__CALL(ROSE_FontCreate, __VA_ARGS__)
+#define ROSE_TextCreate(...)    ROSE__CALL(ROSE_TextCreate, __VA_ARGS__)
+#define ROSE_MeshCreate(...)    ROSE__CALL(ROSE_MeshCreate, __VA_ARGS__)
+#endif
+#endif
 
 #endif /* ROSE_ROSE_HEADER_GUARD */
 

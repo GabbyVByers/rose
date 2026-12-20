@@ -23,8 +23,7 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 	
 	font* face = nullptr;
 	char* full_path = ROSE__PathResolve(path);
-	FONT_CHECK(font_create(full_path, &face));
-	ROSE__PathFree(full_path);
+	FONT_CHECK(font_create(full_path, &face), full_path);
 	
 	font_metrics metrics = {};
 	font_get_metrics(face, &metrics);
@@ -43,8 +42,10 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 			font_get_glyph_index(face, slot, &indices[slot]);
 		}
 		
-		FONT_CHECK(font_render_glyph(face, indices[slot], scale, &bitmaps[slot]));
+		FONT_CHECK(font_render_glyph(face, indices[slot], scale, &bitmaps[slot]), full_path);
 	}
+	
+	ROSE__PathFree(full_path);
 	
 	unsigned order[ROSE_FONT_SLOT_COUNT] = {};
 	unsigned order_count = 0;
@@ -178,7 +179,7 @@ ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 	
 	free(pixels);
 	
-	rose__font_count++;
+	ROSE__DebugTrackAdd(&font->track, "font");
 	
 	return font;
 }
@@ -195,9 +196,8 @@ void ROSE_FontDestroy(ROSE_Font* font)
 	
 	SDL_ReleaseGPUTexture(rose__device, font->atlas.handle);
 	font_destroy(font->face);
+	ROSE__DebugTrackRemove(&font->track);
 	free(font);
-	
-	rose__font_count--;
 }
 
 static bool rose__codepoint_baked(const unsigned codepoint)

@@ -110,12 +110,7 @@ void ROSE_Quit(void)
 	ROSE_CHECK_ALIVE(true);
 	ROSE_CHECK_FRAME(false);
 	
-	ROSE_ASSERT(rose__texture_count == 0);
-	ROSE_ASSERT(rose__shape_count == 0);
-	ROSE_ASSERT(rose__sprite_count == 0);
-	ROSE_ASSERT(rose__font_count == 0);
-	ROSE_ASSERT(rose__text_count == 0);
-	ROSE_ASSERT(rose__mesh_count == 0);
+	ROSE__DebugTrackReport();
 	
 	SDL_CHECK(SDL_WaitForGPUIdle(rose__device));
 	
@@ -338,14 +333,14 @@ float ROSE_WindowFPS(void)
 	return rose__fps;
 }
 
-float ROSE_FrameDelta(void)
+float ROSE_WindowFrameDelta(void)
 {
 	ROSE_CHECK_ALIVE(true);
 	
 	return rose__frame_delta;
 }
 
-double ROSE_Time(void)
+double ROSE_WindowTime(void)
 {
 	ROSE_CHECK_ALIVE(true);
 	
@@ -362,7 +357,7 @@ ROSE_Vec2 ROSE_WindowSize(void)
 	};
 }
 
-void ROSE_FrameClear(const ROSE_Color color)
+void ROSE_WindowClearFrame(const ROSE_Color color)
 {
 	ROSE_CHECK_ALIVE(true);
 	ROSE_CHECK_FRAME(false);
@@ -428,7 +423,7 @@ void ROSE_FrameClear(const ROSE_Color color)
 	rose__frame = true;
 }
 
-void ROSE_FrameRender(void)
+void ROSE_WindowRenderFrame(void)
 {
 	ROSE_CHECK_ALIVE(true);
 	ROSE_CHECK_FRAME(true);

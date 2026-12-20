@@ -26,7 +26,7 @@ ROSE_Shape* ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, const unsigned count
 	
 	ROSE__VertexBufferUpload(shape->buffer, vertices, size);
 	
-	rose__shape_count++;
+	ROSE__DebugTrackAdd(&shape->track, "shape");
 	
 	return shape;
 }
@@ -40,9 +40,8 @@ void ROSE_ShapeDestroy(ROSE_Shape* shape)
 	}
 	
 	SDL_ReleaseGPUBuffer(rose__device, shape->buffer);
+	ROSE__DebugTrackRemove(&shape->track);
 	free(shape);
-	
-	rose__shape_count--;
 }
 
 void ROSE_ShapeUpdate(ROSE_Shape* shape, const ROSE_Vertex2D* vertices, const unsigned count)

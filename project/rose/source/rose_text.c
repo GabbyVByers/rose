@@ -42,7 +42,7 @@ ROSE_Text* ROSE_TextCreate(ROSE_Font* font, const char* format, ...)
 	rose__text_build(text, format, args);
 	va_end(args);
 	
-	rose__text_count++;
+	ROSE__DebugTrackAdd(&text->track, "text");
 	
 	return text;
 }
@@ -61,9 +61,8 @@ void ROSE_TextDestroy(ROSE_Text* text)
 		SDL_ReleaseGPUBuffer(rose__device, text->buffer);
 	}
 	
+	ROSE__DebugTrackRemove(&text->track);
 	free(text);
-	
-	rose__text_count--;
 }
 
 void ROSE_TextUpdate(ROSE_Text* text, const char* format, ...)

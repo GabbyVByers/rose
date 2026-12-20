@@ -25,7 +25,7 @@ ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image, const ROSE_TextureOpti
 		.options = options,
 	};
 	
-	rose__texture_count++;
+	ROSE__DebugTrackAdd(&texture->track, "texture");
 	
 	return texture;
 }
@@ -41,9 +41,8 @@ void ROSE_TextureDestroy(ROSE_Texture* texture)
 	ROSE_ASSERT(texture->sprites == 0);
 	
 	SDL_ReleaseGPUTexture(rose__device, texture->handle);
+	ROSE__DebugTrackRemove(&texture->track);
 	free(texture);
-	
-	rose__texture_count--;
 }
 
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
