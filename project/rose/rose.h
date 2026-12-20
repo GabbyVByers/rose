@@ -122,6 +122,10 @@ void ROSE_Init(const char* title, unsigned width, unsigned height);
 void ROSE_Quit(void);
 
               bool          ROSE_WindowVSync(bool vsync);
+              void          ROSE_WindowFullscreen(bool fullscreen);
+              void          ROSE_WindowResize(unsigned width, unsigned height);
+              void          ROSE_WindowTitle(const char* title);
+              void          ROSE_WindowIcon(const ROSE_Image* image);
 [[nodiscard]] bool          ROSE_WindowMinimized(void);
 [[nodiscard]] bool          ROSE_WindowIsOpen(void);
 [[nodiscard]] float         ROSE_WindowFPS(void);
@@ -139,9 +143,9 @@ void ROSE_Quit(void);
 [[nodiscard]] ROSE_Vec2     ROSE_MouseVelocity(void);
               void          ROSE_MouseCursorHide(void);
               void          ROSE_MouseCursorReveal(void);
-              bool          ROSE_KeyboardPressing(ROSE_Scancode scancode);
-              bool          ROSE_KeyboardPressed(ROSE_Scancode scancode);
-              bool          ROSE_KeyboardReleased(ROSE_Scancode scancode);
+[[nodiscard]] bool          ROSE_KeyboardPressing(ROSE_Scancode scancode);
+[[nodiscard]] bool          ROSE_KeyboardPressed(ROSE_Scancode scancode);
+[[nodiscard]] bool          ROSE_KeyboardReleased(ROSE_Scancode scancode);
 
 [[nodiscard]] ROSE_Image*   ROSE_ImageCreate(unsigned width, unsigned height);
               void          ROSE_ImageDestroy(ROSE_Image* image);
@@ -157,9 +161,11 @@ void ROSE_Quit(void);
 
 [[nodiscard]] ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image);
               void          ROSE_TextureDestroy(ROSE_Texture* texture);
+              void          ROSE_TextureUpdate(ROSE_Texture* texture, const ROSE_Image* image);
 
 [[nodiscard]] ROSE_Shape*   ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, unsigned count);
               void          ROSE_ShapeDestroy(ROSE_Shape* shape);
+              void          ROSE_ShapeUpdate(ROSE_Shape* shape, const ROSE_Vertex2D* vertices, unsigned count);
               void          ROSE_ShapeDraw(const ROSE_Shape* shape, ROSE_Draw2D draw);
 
 [[nodiscard]] ROSE_Sprite*  ROSE_SpriteCreate(ROSE_Texture* texture);

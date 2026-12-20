@@ -189,6 +189,55 @@ bool ROSE_WindowVSync(const bool vsync)
 	return true;
 }
 
+void ROSE_WindowFullscreen(const bool fullscreen)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	SDL_CHECK(SDL_SetWindowFullscreen(rose__window, fullscreen));
+}
+
+void ROSE_WindowResize(unsigned width, unsigned height)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	ROSE_ASSERT(width != 0 && width <= INT_MAX);
+	ROSE_ASSERT(height != 0 && height <= INT_MAX);
+	
+	constexpr unsigned min = ROSE_MIN_SCREEN_SIZE;
+	width  = (width  < min) ? (min) : (width);
+	height = (height < min) ? (min) : (height);
+	
+	SDL_CHECK(SDL_SetWindowSize(rose__window, (int)width, (int)height));
+}
+
+void ROSE_WindowTitle(const char* title)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	ROSE_ASSERT(title != nullptr);
+	
+	SDL_CHECK(SDL_SetWindowTitle(rose__window, title));
+}
+
+void ROSE_WindowIcon(const ROSE_Image* image)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	ROSE_ASSERT(image != nullptr);
+	ROSE_ASSERT(image->pixels != nullptr);
+	ROSE_ASSERT(image->width <= INT_MAX / sizeof(uint32_t));
+	ROSE_ASSERT(image->height <= INT_MAX);
+	
+	const int width = (int)image->width;
+	const int height = (int)image->height;
+	const int pitch = (int)(image->width * sizeof(uint32_t));
+	
+	SDL_Surface* surface;
+	SDL_CHECK(surface = SDL_CreateSurfaceFrom(width, height, SDL_PIXELFORMAT_ABGR8888, image->pixels, pitch));
+	SDL_CHECK(SDL_SetWindowIcon(rose__window, surface));
+	SDL_DestroySurface(surface);
+}
+
 bool ROSE_WindowMinimized(void)
 {
 	ROSE_CHECK_ALIVE(true);

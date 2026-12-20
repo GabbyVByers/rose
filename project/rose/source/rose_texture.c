@@ -43,3 +43,16 @@ void ROSE_TextureDestroy(ROSE_Texture* texture)
 	rose__texture_count--;
 }
 
+// ReSharper disable once CppParameterMayBeConstPtrOrRef
+void ROSE_TextureUpdate(ROSE_Texture* texture, const ROSE_Image* image)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	ROSE_ASSERT(texture != nullptr);
+	ROSE_ASSERT(image != nullptr);
+	ROSE_ASSERT(image->width == texture->width);
+	ROSE_ASSERT(image->height == texture->height);
+	
+	ROSE__TextureUpload(texture->handle, image->pixels, image->width, image->height);
+}
+

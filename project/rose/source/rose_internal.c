@@ -15,9 +15,6 @@ SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, const unsigned width
 {
 	ROSE_ASSERT(pixels != nullptr);
 	ROSE_ASSERT(width != 0 && height != 0);
-	ROSE_ASSERT(height <= UINT32_MAX / sizeof(uint32_t) / width);
-	
-	const uint32_t size = (uint32_t)((size_t)width * height * sizeof(uint32_t));
 	
 	const SDL_GPUTextureCreateInfo texture_info = {
 		.type = SDL_GPU_TEXTURETYPE_2D,
@@ -31,6 +28,20 @@ SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, const unsigned width
 	
 	SDL_GPUTexture* texture;
 	SDL_CHECK(texture = SDL_CreateGPUTexture(rose__device, &texture_info));
+	
+	ROSE__TextureUpload(texture, pixels, width, height);
+	
+	return texture;
+}
+
+void ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, const unsigned width, const unsigned height)
+{
+	ROSE_ASSERT(texture != nullptr);
+	ROSE_ASSERT(pixels != nullptr);
+	ROSE_ASSERT(width != 0 && height != 0);
+	ROSE_ASSERT(height <= UINT32_MAX / sizeof(uint32_t) / width);
+	
+	const uint32_t size = (uint32_t)((size_t)width * height * sizeof(uint32_t));
 	
 	SDL_GPUTransferBuffer* transfer = rose__transfer_create(size);
 	rose__transfer_write(transfer, pixels, size, false);
@@ -52,13 +63,11 @@ SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, const unsigned width
 	SDL_GPUCopyPass* copy_pass;
 	SDL_CHECK(command_buffer = SDL_AcquireGPUCommandBuffer(rose__device));
 	SDL_CHECK(copy_pass = SDL_BeginGPUCopyPass(command_buffer));
-	SDL_UploadToGPUTexture(copy_pass, &source, &destination, false);
+	SDL_UploadToGPUTexture(copy_pass, &source, &destination, true);
 	SDL_EndGPUCopyPass(copy_pass);
 	SDL_CHECK(SDL_SubmitGPUCommandBuffer(command_buffer));
 	
 	SDL_ReleaseGPUTransferBuffer(rose__device, transfer);
-	
-	return texture;
 }
 
 SDL_GPUBuffer* ROSE__VertexBufferCreate(const uint32_t size)
@@ -74,6 +83,27 @@ SDL_GPUBuffer* ROSE__VertexBufferCreate(const uint32_t size)
 	SDL_CHECK(buffer = SDL_CreateGPUBuffer(rose__device, &buffer_info));
 	
 	return buffer;
+}
+
+void ROSE__VertexBufferGrow(SDL_GPUBuffer** buffer, unsigned* capacity, const unsigned count, const size_t stride)
+{
+	ROSE_ASSERT(buffer != nullptr);
+	ROSE_ASSERT(capacity != nullptr);
+	ROSE_ASSERT(stride != 0);
+	
+	if (count <= *capacity) {
+		return;
+	}
+	
+	const unsigned grown = (count > *capacity * 2) ? count : *capacity * 2;
+	ROSE_ASSERT(grown <= UINT32_MAX / stride);
+	
+	if (*buffer != nullptr) {
+		SDL_ReleaseGPUBuffer(rose__device, *buffer);
+	}
+	
+	*buffer = ROSE__VertexBufferCreate((uint32_t)(grown * stride));
+	*capacity = grown;
 }
 
 void ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, const uint32_t size)

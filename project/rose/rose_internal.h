@@ -182,6 +182,7 @@ typedef struct ROSE_Texture {
 
 typedef struct ROSE_Shape {
 	unsigned count;
+	unsigned capacity;
 	SDL_GPUBuffer* buffer;
 } ROSE_Shape;
 
@@ -232,7 +233,9 @@ typedef struct ROSE_Mesh {
 } ROSE_Mesh;
 
 SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, unsigned width, unsigned height);
+void            ROSE__TextureUpload(SDL_GPUTexture* texture, const uint32_t* pixels, unsigned width, unsigned height);
 SDL_GPUBuffer*  ROSE__VertexBufferCreate(uint32_t size);
+void            ROSE__VertexBufferGrow(SDL_GPUBuffer** buffer, unsigned* capacity, unsigned count, size_t stride);
 void            ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, uint32_t size);
 char*           ROSE__PathResolve(const char* path);
 void            ROSE__PathFree(char* path);

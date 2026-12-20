@@ -19,8 +19,9 @@ ROSE_Shape* ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, const unsigned count
 	ROSE_ASSERT(shape != nullptr);
 	
 	*shape = (ROSE_Shape) {
-		.buffer = ROSE__VertexBufferCreate(size),
-		.count  = count,
+		.buffer   = ROSE__VertexBufferCreate(size),
+		.capacity = count,
+		.count    = count,
 	};
 	
 	ROSE__VertexBufferUpload(shape->buffer, vertices, size);
@@ -42,6 +43,20 @@ void ROSE_ShapeDestroy(ROSE_Shape* shape)
 	free(shape);
 	
 	rose__shape_count--;
+}
+
+void ROSE_ShapeUpdate(ROSE_Shape* shape, const ROSE_Vertex2D* vertices, const unsigned count)
+{
+	ROSE_CHECK_ALIVE(true);
+	
+	ROSE_ASSERT(shape != nullptr);
+	ROSE_ASSERT(vertices != nullptr);
+	ROSE_ASSERT(count != 0);
+	ROSE_ASSERT(count <= UINT32_MAX / sizeof(ROSE_Vertex2D));
+	
+	ROSE__VertexBufferGrow(&shape->buffer, &shape->capacity, count, sizeof(ROSE_Vertex2D));
+	ROSE__VertexBufferUpload(shape->buffer, vertices, (uint32_t)(count * sizeof(ROSE_Vertex2D)));
+	shape->count = count;
 }
 
 void ROSE_ShapeDraw(const ROSE_Shape* shape, const ROSE_Draw2D draw)

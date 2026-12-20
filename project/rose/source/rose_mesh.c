@@ -54,15 +54,7 @@ void ROSE_MeshUpdate(ROSE_Mesh* mesh, const ROSE_Vertex3D* vertices, const unsig
 	ROSE_ASSERT(count != 0);
 	ROSE_ASSERT(count <= UINT32_MAX / sizeof(ROSE_Vertex3D));
 	
-	if (count > mesh->capacity) {
-		const unsigned capacity = (count > mesh->capacity * 2) ? count : mesh->capacity * 2;
-		ROSE_ASSERT(capacity <= UINT32_MAX / sizeof(ROSE_Vertex3D));
-		
-		SDL_ReleaseGPUBuffer(rose__device, mesh->buffer);
-		mesh->buffer = ROSE__VertexBufferCreate((uint32_t)(capacity * sizeof(ROSE_Vertex3D)));
-		mesh->capacity = capacity;
-	}
-	
+	ROSE__VertexBufferGrow(&mesh->buffer, &mesh->capacity, count, sizeof(ROSE_Vertex3D));
 	ROSE__VertexBufferUpload(mesh->buffer, vertices, (uint32_t)(count * sizeof(ROSE_Vertex3D)));
 	mesh->count = count;
 }
