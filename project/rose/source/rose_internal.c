@@ -6,8 +6,10 @@
 #define ROSE_DEFINE_GLOBALS
 #include "rose_internal.h"
 
+static constexpr uint32_t ROSE_UPLOAD_BUFFER_SIZE = 1024u * 1024u;
+
 static SDL_GPUTransferBuffer* rose__transfer_create(uint32_t);
-static void                   rose__transfer_write(SDL_GPUTransferBuffer*, const void*, uint32_t, bool);
+static void rose__transfer_write(SDL_GPUTransferBuffer*, const void*, uint32_t, bool);
 
 SDL_GPUTexture* ROSE__TextureCreate(const uint32_t* pixels, const unsigned width, const unsigned height)
 {
@@ -80,18 +82,16 @@ void ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, const uin
 	ROSE_ASSERT(data != nullptr);
 	ROSE_ASSERT(size != 0);
 	
-	if (size > rose__upload_capacity) {
-		const uint32_t doubled = (rose__upload_capacity <= UINT32_MAX / 2) ? rose__upload_capacity * 2 : UINT32_MAX;
-		const uint32_t capacity = (size > doubled) ? size : doubled;
-		SDL_ReleaseGPUTransferBuffer(rose__device, rose__upload_buffer);
-		rose__upload_buffer = rose__transfer_create(capacity);
-		rose__upload_capacity = capacity;
+	if (rose__upload_buffer == nullptr) {
+		rose__upload_buffer = rose__transfer_create(ROSE_UPLOAD_BUFFER_SIZE);
 	}
 	
-	rose__transfer_write(rose__upload_buffer, data, size, true);
+	const bool temporary = size > ROSE_UPLOAD_BUFFER_SIZE;
+	SDL_GPUTransferBuffer* transfer = temporary ? rose__transfer_create(size) : rose__upload_buffer;
+	rose__transfer_write(transfer, data, size, !temporary);
 	
 	const SDL_GPUTransferBufferLocation source = {
-		.transfer_buffer = rose__upload_buffer,
+		.transfer_buffer = transfer,
 	};
 	
 	const SDL_GPUBufferRegion destination = {
@@ -106,6 +106,10 @@ void ROSE__VertexBufferUpload(SDL_GPUBuffer* buffer, const void* data, const uin
 	SDL_UploadToGPUBuffer(copy_pass, &source, &destination, true);
 	SDL_EndGPUCopyPass(copy_pass);
 	SDL_CHECK(SDL_SubmitGPUCommandBuffer(command_buffer));
+	
+	if (temporary) {
+		SDL_ReleaseGPUTransferBuffer(rose__device, transfer);
+	}
 }
 
 char* ROSE__PathResolve(const char* path)

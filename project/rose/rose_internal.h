@@ -142,7 +142,6 @@ ROSE_GLOBAL(SDL_GPUSampler*, rose__linear_sampler)
 ROSE_GLOBAL(SDL_GPUTexture*, rose__white_texture)
 ROSE_GLOBAL(SDL_GPUBuffer*, rose__quad_buffer)
 ROSE_GLOBAL(SDL_GPUTransferBuffer*, rose__upload_buffer)
-ROSE_GLOBAL(uint32_t, rose__upload_capacity)
 
 ROSE_GLOBAL(unsigned, rose__texture_count)
 ROSE_GLOBAL(unsigned, rose__shape_count)

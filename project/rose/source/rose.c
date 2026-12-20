@@ -83,7 +83,6 @@ void ROSE_Init(const char* title, unsigned width, unsigned height)
 	ROSE__VertexBufferUpload(rose__quad_buffer, quad, (uint32_t)sizeof(quad));
 	
 	rose__start_ticks = SDL_GetTicksNS();
-	rose__frame_ticks = rose__start_ticks;
 	rose__fps_ticks = rose__start_ticks;
 	
 	rose__alive = true;
@@ -144,7 +143,6 @@ void ROSE_Quit(void)
 	rose__white_texture = nullptr;
 	rose__quad_buffer = nullptr;
 	rose__upload_buffer = nullptr;
-	rose__upload_capacity = 0;
 	rose__minimized = false;
 	
 	memset(rose__key_pressed, 0, sizeof(rose__key_pressed));
@@ -195,7 +193,7 @@ bool ROSE_WindowIsOpen(void)
 	ROSE_CHECK_FRAME(false);
 	
 	const uint64_t ticks = SDL_GetTicksNS();
-	rose__frame_delta = (float)((double)(ticks - rose__frame_ticks) / (double)SDL_NS_PER_SECOND);
+	rose__frame_delta = (rose__frame_ticks != 0) ? (float)((double)(ticks - rose__frame_ticks) / (double)SDL_NS_PER_SECOND) : (0.0f);
 	rose__frame_ticks = ticks;
 	rose__fps_frames++;
 	

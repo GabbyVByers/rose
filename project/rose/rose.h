@@ -10,6 +10,9 @@
 #include "rose_enums.h"
 #include <stdint.h>
 
+#define ROSE__PRINTF(FORMAT, ARGS) \
+__attribute__((format(gnu_printf, FORMAT, ARGS)))
+
 #define ROSE_COLOR_RGBA(R, G, B, A) \
 ((ROSE_Color) {                     \
 .r = (((float)(R)) / 255.0f),       \
@@ -111,66 +114,66 @@ static constexpr ROSE_Camera ROSE_CAMERA_DEFAULT = {
 void ROSE_Init(const char* title, unsigned width, unsigned height);
 void ROSE_Quit(void);
 
-void      ROSE_WindowVSync(bool vsync);
-bool      ROSE_WindowMinimized(void);
-bool      ROSE_WindowIsOpen(void);
-float     ROSE_WindowFPS(void);
-float     ROSE_FrameDelta(void);
-double    ROSE_Time(void);
-ROSE_Vec2 ROSE_WindowSize(void);
-void      ROSE_FrameClear(ROSE_Color color);
-void      ROSE_FrameRender(void);
+              void          ROSE_WindowVSync(bool vsync);
+[[nodiscard]] bool          ROSE_WindowMinimized(void);
+[[nodiscard]] bool          ROSE_WindowIsOpen(void);
+[[nodiscard]] float         ROSE_WindowFPS(void);
+[[nodiscard]] float         ROSE_FrameDelta(void);
+[[nodiscard]] double        ROSE_Time(void);
+[[nodiscard]] ROSE_Vec2     ROSE_WindowSize(void);
+              void          ROSE_FrameClear(ROSE_Color color);
+              void          ROSE_FrameRender(void);
 
-bool      ROSE_MousePressing(ROSE_MouseButton button);
-bool      ROSE_MousePressed(ROSE_MouseButton button);
-bool      ROSE_MouseReleased(ROSE_MouseButton button);
-float     ROSE_MouseScroll(void);
-ROSE_Vec2 ROSE_MousePosition(void);
-ROSE_Vec2 ROSE_MouseVelocity(void);
-void      ROSE_MouseCursorHide(void);
-void      ROSE_MouseCursorReveal(void);
-bool      ROSE_KeyboardPressing(ROSE_Scancode scancode);
-bool      ROSE_KeyboardPressed(ROSE_Scancode scancode);
-bool      ROSE_KeyboardReleased(ROSE_Scancode scancode);
+[[nodiscard]] bool          ROSE_MousePressing(ROSE_MouseButton button);
+[[nodiscard]] bool          ROSE_MousePressed(ROSE_MouseButton button);
+[[nodiscard]] bool          ROSE_MouseReleased(ROSE_MouseButton button);
+[[nodiscard]] float         ROSE_MouseScroll(void);
+[[nodiscard]] ROSE_Vec2     ROSE_MousePosition(void);
+[[nodiscard]] ROSE_Vec2     ROSE_MouseVelocity(void);
+              void          ROSE_MouseCursorHide(void);
+              void          ROSE_MouseCursorReveal(void);
+              bool          ROSE_KeyboardPressing(ROSE_Scancode scancode);
+              bool          ROSE_KeyboardPressed(ROSE_Scancode scancode);
+              bool          ROSE_KeyboardReleased(ROSE_Scancode scancode);
 
-ROSE_Image*   ROSE_ImageCreate(unsigned width, unsigned height);
-void          ROSE_ImageDestroy(ROSE_Image* image);
-ROSE_Image*   ROSE_ImageLoadPNG(const char* path);
-void          ROSE_ImageSavePNG(const ROSE_Image* image, const char* path);
-ROSE_Color    ROSE_ImageGetPixel(const ROSE_Image* image, unsigned xpos, unsigned ypos);
-void          ROSE_ImageSetPixel(ROSE_Image* image, unsigned xpos, unsigned ypos, ROSE_Color color);
-void          ROSE_ImageFill(ROSE_Image* image, ROSE_Color color);
-void          ROSE_ImageResize(ROSE_Image* image, unsigned width, unsigned height);
-void          ROSE_ImageSize(const ROSE_Image* image, unsigned* out_width, unsigned* out_height);
-uint32_t*     ROSE_ImageCopyPixels(const ROSE_Image* image);
-void          ROSE_ImageFreePixels(void* pixels);
+[[nodiscard]] ROSE_Image*   ROSE_ImageCreate(unsigned width, unsigned height);
+              void          ROSE_ImageDestroy(ROSE_Image* image);
+[[nodiscard]] ROSE_Image*   ROSE_ImageLoadPNG(const char* path);
+              void          ROSE_ImageSavePNG(const ROSE_Image* image, const char* path);
+[[nodiscard]] ROSE_Color    ROSE_ImageGetPixel(const ROSE_Image* image, unsigned xpos, unsigned ypos);
+              void          ROSE_ImageSetPixel(ROSE_Image* image, unsigned xpos, unsigned ypos, ROSE_Color color);
+              void          ROSE_ImageFill(ROSE_Image* image, ROSE_Color color);
+              void          ROSE_ImageResize(ROSE_Image* image, unsigned width, unsigned height);
+              void          ROSE_ImageSize(const ROSE_Image* image, unsigned* out_width, unsigned* out_height);
+[[nodiscard]] uint32_t*     ROSE_ImageCopyPixels(const ROSE_Image* image);
+              void          ROSE_ImageFreePixels(void* pixels);
 
-ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image);
-void          ROSE_TextureDestroy(ROSE_Texture* texture);
+[[nodiscard]] ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image);
+              void          ROSE_TextureDestroy(ROSE_Texture* texture);
 
-ROSE_Shape*   ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, unsigned count);
-void          ROSE_ShapeDestroy(ROSE_Shape* shape);
-void          ROSE_ShapeDraw(const ROSE_Shape* shape, ROSE_Draw2D draw);
+[[nodiscard]] ROSE_Shape*   ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, unsigned count);
+              void          ROSE_ShapeDestroy(ROSE_Shape* shape);
+              void          ROSE_ShapeDraw(const ROSE_Shape* shape, ROSE_Draw2D draw);
 
-ROSE_Sprite*  ROSE_SpriteCreate(ROSE_Texture* texture);
-void          ROSE_SpriteDestroy(ROSE_Sprite* sprite);
-void          ROSE_SpriteRegion(ROSE_Sprite* sprite, unsigned xpos, unsigned ypos, unsigned width, unsigned height);
-void          ROSE_SpriteSize(const ROSE_Sprite* sprite, unsigned* out_width, unsigned* out_height);
-void          ROSE_SpriteDraw(const ROSE_Sprite* sprite, ROSE_Draw2D draw);
+[[nodiscard]] ROSE_Sprite*  ROSE_SpriteCreate(ROSE_Texture* texture);
+              void          ROSE_SpriteDestroy(ROSE_Sprite* sprite);
+              void          ROSE_SpriteRegion(ROSE_Sprite* sprite, unsigned xpos, unsigned ypos, unsigned width, unsigned height);
+              void          ROSE_SpriteSize(const ROSE_Sprite* sprite, unsigned* out_width, unsigned* out_height);
+              void          ROSE_SpriteDraw(const ROSE_Sprite* sprite, ROSE_Draw2D draw);
 
-ROSE_Font*    ROSE_FontCreate(const char* path, unsigned size);
-void          ROSE_FontDestroy(ROSE_Font* font);
+[[nodiscard]] ROSE_Font*    ROSE_FontCreate(const char* path, unsigned size);
+              void          ROSE_FontDestroy(ROSE_Font* font);
 
-ROSE_Text*    ROSE_TextCreate(ROSE_Font* font, const char* format, ...);
-void          ROSE_TextDestroy(ROSE_Text* text);
-void          ROSE_TextUpdate(ROSE_Text* text, const char* format, ...);
-void          ROSE_TextSize(const ROSE_Text* text, unsigned* out_width, unsigned* out_height);
-void          ROSE_TextDraw(const ROSE_Text* text, ROSE_Draw2D draw);
+[[nodiscard]] ROSE_Text*    ROSE_TextCreate(ROSE_Font* font, const char* format, ...) ROSE__PRINTF(2, 3);
+              void          ROSE_TextDestroy(ROSE_Text* text);
+              void          ROSE_TextUpdate(ROSE_Text* text, const char* format, ...) ROSE__PRINTF(2, 3);
+              void          ROSE_TextSize(const ROSE_Text* text, unsigned* out_width, unsigned* out_height);
+              void          ROSE_TextDraw(const ROSE_Text* text, ROSE_Draw2D draw);
 
-ROSE_Mesh*    ROSE_MeshCreate(const ROSE_Vertex3D* vertices, unsigned count);
-void          ROSE_MeshDestroy(ROSE_Mesh* mesh);
-void          ROSE_MeshUpdate(ROSE_Mesh* mesh, const ROSE_Vertex3D* vertices, unsigned count);
-void          ROSE_MeshDraw(const ROSE_Mesh* mesh, ROSE_Draw3D draw, ROSE_Camera camera);
+[[nodiscard]] ROSE_Mesh*    ROSE_MeshCreate(const ROSE_Vertex3D* vertices, unsigned count);
+              void          ROSE_MeshDestroy(ROSE_Mesh* mesh);
+              void          ROSE_MeshUpdate(ROSE_Mesh* mesh, const ROSE_Vertex3D* vertices, unsigned count);
+              void          ROSE_MeshDraw(const ROSE_Mesh* mesh, ROSE_Draw3D draw, ROSE_Camera camera);
 
 #endif /* ROSE_ROSE_HEADER_GUARD */
 

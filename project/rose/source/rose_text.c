@@ -9,6 +9,7 @@
 #include <stdarg.h>
 
 static constexpr unsigned ROSE_TEXT_TAB_WIDTH  = 4u;
+static constexpr unsigned ROSE_TEXT_BORDER     = 1u;
 static constexpr uint32_t ROSE_TEXT_NO_GLYPH   = UINT32_MAX;
 static constexpr uint32_t ROSE_TEXT_INVALID    = 0xFFFDu;
 
@@ -238,14 +239,15 @@ static void rose__text_build(ROSE_Text* text, const char* format, va_list args)
 		}
 		
 		if (glyph->width != 0) {
-			const float x0 = roundf(pen_x) + (float)glyph->xoff;
-			const float y0 = (float)(baseline + glyph->yoff);
-			const float x1 = x0 + (float)glyph->width;
-			const float y1 = y0 + (float)glyph->height;
-			const float u0 = (float)glyph->x / atlas_width;
-			const float v0 = (float)glyph->y / atlas_height;
-			const float u1 = (float)(glyph->x + glyph->width) / atlas_width;
-			const float v1 = (float)(glyph->y + glyph->height) / atlas_height;
+			constexpr float border = (float)ROSE_TEXT_BORDER;
+			const float x0 = roundf(pen_x) + (float)glyph->xoff - border;
+			const float y0 = (float)(baseline + glyph->yoff) - border;
+			const float x1 = x0 + (float)glyph->width + (border * 2.0f);
+			const float y1 = y0 + (float)glyph->height + (border * 2.0f);
+			const float u0 = (float)(glyph->x - ROSE_TEXT_BORDER) / atlas_width;
+			const float v0 = (float)(glyph->y - ROSE_TEXT_BORDER) / atlas_height;
+			const float u1 = (float)(glyph->x + glyph->width + ROSE_TEXT_BORDER) / atlas_width;
+			const float v1 = (float)(glyph->y + glyph->height + ROSE_TEXT_BORDER) / atlas_height;
 			
 			const ROSE_Vertex2D quad[ROSE_VERTICES_PER_QUAD] = {
 				{ .position = { .x = x0, .y = y0 }, .texcoords = { .x = u0, .y = v0 }, .color = ROSE_COLOR_WHITE },

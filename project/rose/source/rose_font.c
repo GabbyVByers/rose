@@ -9,7 +9,7 @@
 
 static constexpr unsigned ROSE_FONT_SLOT_MISSING  = ROSE_FONT_GLYPH_COUNT;
 static constexpr unsigned ROSE_FONT_SLOT_COUNT    = ROSE_FONT_GLYPH_COUNT + 1u;
-static constexpr unsigned ROSE_FONT_PADDING       = 1u;
+static constexpr unsigned ROSE_FONT_PADDING       = 2u;
 static constexpr unsigned ROSE_FONT_MAX_ATLAS     = 8192u;
 
 static bool rose__codepoint_baked(unsigned);

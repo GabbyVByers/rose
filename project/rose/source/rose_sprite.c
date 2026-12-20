@@ -89,6 +89,7 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 	const float texture_width = (float)texture->width;
 	const float texture_height = (float)texture->height;
 	
+	constexpr float inset = 0.01f;
 	const ROSE_Color color = draw.color;
 	const ROSE_Vec2 position = draw.position;
 	const float scale = draw.scale;
@@ -104,10 +105,10 @@ void ROSE_SpriteDraw(const ROSE_Sprite* sprite, const ROSE_Draw2D draw)
 	const ROSE_DrawUniforms uniforms = {
 		.tint = { color.r, color.g, color.b, color.a },
 		.uv_rect = {
-			(float)sprite->tex_u  / texture_width,
-			(float)sprite->tex_v  / texture_height,
-			(float)sprite->tex_du / texture_width,
-			(float)sprite->tex_dv / texture_height,
+			((float)sprite->tex_u + inset) / texture_width,
+			((float)sprite->tex_v + inset) / texture_height,
+			((float)sprite->tex_du - inset * 2.0f) / texture_width,
+			((float)sprite->tex_dv - inset * 2.0f) / texture_height,
 		},
 		.offset = { position.x, position.y },
 		.scale = { width, height },

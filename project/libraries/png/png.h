@@ -48,10 +48,10 @@ enum {
 	PNG_PALETTE_INDEX_OUT_OF_RANGE,
 };
 
-int png_decode(const char* path, uint32_t* out_width, uint32_t* out_height, uint32_t** out_pixels); // Caller is responsible for freeing the returned pixels. Do so by passing the returned pixels to "png_free()".
-int png_encode(const char* path, uint32_t width, uint32_t height, const uint32_t* pixels);
-void png_free(uint32_t* pixels);
-const char* png_error(int status);
+[[nodiscard]] int png_decode(const char* path, uint32_t* out_width, uint32_t* out_height, uint32_t** out_pixels); // Caller is responsible for freeing the returned pixels. Do so by passing the returned pixels to "png_free()".
+[[nodiscard]] int png_encode(const char* path, uint32_t width, uint32_t height, const uint32_t* pixels);
+              void png_free(uint32_t* pixels);
+[[nodiscard]] const char* png_error(int status);
 
 #endif /* PNG_HEADER_GUARD */
 
