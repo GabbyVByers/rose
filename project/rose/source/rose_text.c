@@ -19,7 +19,6 @@ static void     rose__text_build(ROSE_Text*, const char*, va_list);
 ROSE_Text* ROSE_TextCreate(ROSE_Font* font, const char* format, ...)
 {
 	ROSE_CHECK_ALIVE(true);
-	ROSE_CHECK_FRAME(false);
 	
 	ROSE_ASSERT(font != nullptr);
 	ROSE_ASSERT(format != nullptr);

@@ -8,7 +8,6 @@
 ROSE_Mesh* ROSE_MeshCreate(const ROSE_Vertex3D* vertices, const unsigned count)
 {
 	ROSE_CHECK_ALIVE(true);
-	ROSE_CHECK_FRAME(false);
 	
 	ROSE_ASSERT(vertices != nullptr);
 	ROSE_ASSERT(count != 0);

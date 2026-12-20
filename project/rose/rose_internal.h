@@ -106,6 +106,7 @@ static constexpr unsigned ROSE_MIN_SCREEN_SIZE     = 32u;
 ROSE_GLOBAL(bool, rose__alive)
 ROSE_GLOBAL(bool, rose__frame)
 ROSE_GLOBAL(bool, rose__minimized)
+ROSE_GLOBAL(bool, rose__open)
 
 ROSE_GLOBAL(uint64_t, rose__start_ticks)
 ROSE_GLOBAL(uint64_t, rose__frame_ticks)

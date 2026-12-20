@@ -86,6 +86,7 @@ void ROSE_Init(const char* title, unsigned width, unsigned height)
 	rose__fps_ticks = rose__start_ticks;
 	
 	rose__alive = true;
+	rose__open = true;
 }
 
 void ROSE_Quit(void)
@@ -160,9 +161,10 @@ void ROSE_Quit(void)
 	rose__fps = 0.0f;
 	
 	rose__alive = false;
+	rose__open = false;
 }
 
-void ROSE_WindowVSync(const bool vsync)
+bool ROSE_WindowVSync(const bool vsync)
 {
 	ROSE_CHECK_ALIVE(true);
 	ROSE_CHECK_FRAME(false);
@@ -178,6 +180,12 @@ void ROSE_WindowVSync(const bool vsync)
 	}
 	
 	SDL_CHECK(SDL_SetGPUSwapchainParameters(rose__device, rose__window, SDL_GPU_SWAPCHAINCOMPOSITION_SDR, mode));
+	
+	if (!vsync && (mode == SDL_GPU_PRESENTMODE_VSYNC)) {
+		return false;
+	}
+	
+	return true;
 }
 
 bool ROSE_WindowMinimized(void)
@@ -210,14 +218,13 @@ bool ROSE_WindowIsOpen(void)
 	rose__mouse_scroll = 0.0f;
 	rose__mouse_velocity = ROSE_VEC2_ZERO;
 	
-	bool open = true;
 	SDL_Event event;
 	
 	while (SDL_PollEvent(&event)) {
 		switch (event.type) {
 			case (SDL_EVENT_QUIT):
 			case (SDL_EVENT_WINDOW_CLOSE_REQUESTED): {
-				open = false;
+				rose__open = false;
 				break;
 			}
 			case (SDL_EVENT_KEY_DOWN): {
@@ -256,7 +263,7 @@ bool ROSE_WindowIsOpen(void)
 	
 	rose__minimized = (SDL_GetWindowFlags(rose__window) & SDL_WINDOW_MINIMIZED) != 0;
 	
-	return open;
+	return rose__open;
 }
 
 float ROSE_WindowFPS(void)

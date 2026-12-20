@@ -8,7 +8,6 @@
 ROSE_Texture* ROSE_TextureCreate(const ROSE_Image* image)
 {
 	ROSE_CHECK_ALIVE(true);
-	ROSE_CHECK_FRAME(false);
 	
 	ROSE_ASSERT(image != nullptr);
 	ROSE_ASSERT(image->pixels != nullptr);

@@ -54,9 +54,9 @@ ROSE_Image* ROSE_ImageLoadPNG(const char* path)
 	uint32_t height = 0;
 	uint32_t* pixels = nullptr;
 	
-	char* full_path = ROSE__PathResolve(path);
-	PNG_CHECK(png_decode(full_path, &width, &height, &pixels));
-	ROSE__PathFree(full_path);
+	char* true_path = ROSE__PathResolve(path);
+	PNG_CHECK(png_decode(true_path, &width, &height, &pixels));
+	ROSE__PathFree(true_path);
 	
 	ROSE_Image* image = malloc(sizeof(ROSE_Image));
 	ROSE_ASSERT(image != nullptr);
@@ -78,7 +78,9 @@ void ROSE_ImageSavePNG(const ROSE_Image* image, const char* path)
 	const uint32_t width = (uint32_t)image->width;
 	const uint32_t height = (uint32_t)image->height;
 	
-	PNG_CHECK(png_encode(path, width, height, image->pixels));
+	char* true_path = ROSE__PathResolve(path);
+	PNG_CHECK(png_encode(true_path, width, height, image->pixels));
+	ROSE__PathFree(true_path);
 }
 
 ROSE_Color ROSE_ImageGetPixel(const ROSE_Image* image, const unsigned xpos, const unsigned ypos)

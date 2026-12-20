@@ -20,6 +20,13 @@ __attribute__((format(gnu_printf, FORMAT, ARGS)))
 .b = (((float)(B)) / 255.0f),       \
 .a = (((float)(A)) / 255.0f), })
 
+#define ROSE_COLOR_RGBA_CONSTEXPR(R, G, B, A) \
+((constexpr ROSE_Color) {                     \
+.r = (((float)(R)) / 255.0f),                 \
+.g = (((float)(G)) / 255.0f),                 \
+.b = (((float)(B)) / 255.0f),                 \
+.a = (((float)(A)) / 255.0f), })
+
 typedef struct ROSE_Image   ROSE_Image;
 typedef struct ROSE_Texture ROSE_Texture;
 typedef struct ROSE_Shape   ROSE_Shape;
@@ -114,7 +121,7 @@ static constexpr ROSE_Camera ROSE_CAMERA_DEFAULT = {
 void ROSE_Init(const char* title, unsigned width, unsigned height);
 void ROSE_Quit(void);
 
-              void          ROSE_WindowVSync(bool vsync);
+              bool          ROSE_WindowVSync(bool vsync);
 [[nodiscard]] bool          ROSE_WindowMinimized(void);
 [[nodiscard]] bool          ROSE_WindowIsOpen(void);
 [[nodiscard]] float         ROSE_WindowFPS(void);

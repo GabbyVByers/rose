@@ -8,7 +8,6 @@
 ROSE_Shape* ROSE_ShapeCreate(const ROSE_Vertex2D* vertices, const unsigned count)
 {
 	ROSE_CHECK_ALIVE(true);
-	ROSE_CHECK_FRAME(false);
 	
 	ROSE_ASSERT(vertices != nullptr);
 	ROSE_ASSERT(count != 0);

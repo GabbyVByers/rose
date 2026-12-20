@@ -17,7 +17,6 @@ static bool rose__codepoint_baked(unsigned);
 ROSE_Font* ROSE_FontCreate(const char* path, const unsigned size)
 {
 	ROSE_CHECK_ALIVE(true);
-	ROSE_CHECK_FRAME(false);
 	
 	ROSE_ASSERT(path != nullptr);
 	ROSE_ASSERT(size != 0);
