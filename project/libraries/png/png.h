@@ -23,7 +23,7 @@
 #define PNG_MAXIMUM_SIZE ((size_t)1073741824u)
 #endif
 
-enum {
+enum : int {
 	PNG_SUCCESS = 0,
 	PNG_OUT_OF_MEMORY,
 	PNG_INVALID_ARGUMENT,
@@ -55,3 +55,6 @@ enum {
 
 #endif /* PNG_HEADER_GUARD */
 
+struct Pixel {
+	uint8_t a, b, g, r;
+};

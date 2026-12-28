@@ -33,7 +33,10 @@ if(NOT WIN32)
 	target_link_libraries(rose_lib PRIVATE m)
 endif()
 
-add_executable(${PROJECT_NAME} "${PROJECT_DIR}/main.c")
+add_executable(${PROJECT_NAME}
+	"${PROJECT_DIR}/main.c"
+	"${PROJECT_DIR}/game/map.c"
+)
 target_link_libraries(${PROJECT_NAME} PRIVATE rose_lib)
 
 set_target_properties(${PROJECT_NAME} PROPERTIES

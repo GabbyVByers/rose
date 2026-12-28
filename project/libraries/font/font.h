@@ -17,7 +17,7 @@
 #define FONT_BITMAP_MAXIMUM_SIZE ((size_t)16777216u)
 #endif
 
-enum {
+enum : int {
 	FONT_SUCCESS = 0,
 	FONT_OUT_OF_MEMORY,
 	FONT_INVALID_ARGUMENT,
