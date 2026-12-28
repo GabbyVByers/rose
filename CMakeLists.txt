@@ -35,9 +35,17 @@ endif()
 
 add_executable(${PROJECT_NAME}
 	"${PROJECT_DIR}/main.c"
+	"${PROJECT_DIR}/game/atlas.c"
+	"${PROJECT_DIR}/game/editor.c"
 	"${PROJECT_DIR}/game/map.c"
+	"${PROJECT_DIR}/game/names.c"
+	"${PROJECT_DIR}/game/scenario.c"
+	"${PROJECT_DIR}/game/ui.c"
+	"${PROJECT_DIR}/game/view.c"
+	"${PROJECT_DIR}/game/world.c"
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE rose_lib)
+target_link_libraries(${PROJECT_NAME} PRIVATE rose_lib png font)
+target_compile_definitions(${PROJECT_NAME} PRIVATE ROSE_PROJECT_DIR="${PROJECT_DIR}")
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
 	RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"

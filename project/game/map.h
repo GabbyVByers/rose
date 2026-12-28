@@ -1,33 +1,67 @@
 
 /*
- * map.h
+ *   Header [map.h]
  */
 
-#ifndef MAP_INCLUDE_GUARD
-#define MAP_INCLUDE_GUARD
+#ifndef MAP_HEADER_GUARD
+#define MAP_HEADER_GUARD
 
+#include "rose.h"
 #include <stdint.h>
 
+typedef struct MAP MAP;
+
 typedef struct {
-	float x;
-	float y;
-} MAP_Vertex2D;
+	uint32_t left;
+	uint32_t top;
+	uint32_t right;
+	uint32_t bottom;
+} MAP_Box;
 
 typedef struct {
 	uint32_t system_color;
-	MAP_Vertex2D system_center;
-	struct { uint32_t* array; uint32_t count; } neighbours;
-	struct { MAP_Vertex2D* vertices; uint32_t count; } lines;
-	struct { MAP_Vertex2D* vertices; uint32_t count; } triangles;
+	uint32_t area;
+	uint32_t piece_count;
+	bool coastal;
+	MAP_Box box;
+	ROSE_Vec2 center;
+	struct { const uint32_t* array; uint32_t count; } neighbours;
 } MAP_Province;
 
-typedef struct {
-	uint32_t width, height;
-	struct { MAP_Province* array; uint32_t count; } provinces;
-} MAP;
+static constexpr uint32_t MAP_NONE = UINT32_MAX;
+static constexpr ROSE_Color MAP_COLOR_OCEAN = {
+	.r = 0.0f,
+	.g = 0.0f,
+	.b = 100.0f / 255.0f,
+	.a = 1.0f,
+};
 
-MAP MAP_Create(const uint32_t* pixels, uint32_t width, uint32_t height);
-void MAP_Destroy(MAP* map);
+[[nodiscard]] MAP*      MAP_Create(const char* path);
+[[nodiscard]] MAP*      MAP_CreateFromPixels(const uint32_t* pixels, uint32_t width, uint32_t height);
+              void      MAP_Destroy(MAP* map);
+              void      MAP_Update(MAP* map, bool has_mouse);
+              void      MAP_Refresh(MAP* map);
+              void      MAP_Draw(MAP* map);
+              void      MAP_Focus(MAP* map, ROSE_Vec2 map_point, float zoom);
+[[nodiscard]] float     MAP_Zoom(const MAP* map);
+              void      MAP_Size(const MAP* map, uint32_t* out_width, uint32_t* out_height);
+[[nodiscard]] ROSE_Vec2 MAP_ToScreen(const MAP* map, ROSE_Vec2 map_point);
+[[nodiscard]] ROSE_Vec2 MAP_FromScreen(const MAP* map, ROSE_Vec2 screen_point);
+              void      MAP_ReadPixels(const MAP* map, uint32_t* out_pixels);
+              void      MAP_Paint(MAP* map, uint32_t x, uint32_t y, uint32_t province);
 
-#endif /* MAP_INCLUDE_GUARD */
+[[nodiscard]] uint32_t            MAP_ProvinceCreate(MAP* map);
+[[nodiscard]] uint32_t            MAP_ProvinceCount(const MAP* map);
+[[nodiscard]] const MAP_Province* MAP_ProvinceGet(const MAP* map, uint32_t province);
+[[nodiscard]] uint32_t            MAP_ProvinceHovered(const MAP* map);
+[[nodiscard]] uint32_t            MAP_ProvinceAt(const MAP* map, ROSE_Vec2 screen_point);
+[[nodiscard]] uint32_t            MAP_ProvinceAtPixel(const MAP* map, uint32_t x, uint32_t y);
+[[nodiscard]] uint32_t            MAP_ProvinceFind(const MAP* map, uint32_t system_color);
+              void                MAP_ProvinceSetColor(MAP* map, uint32_t province, ROSE_Color color);
+              void                MAP_ProvinceSetBorderColor(MAP* map, uint32_t province, ROSE_Color color);
+              void                MAP_ProvinceSetGroup(MAP* map, uint32_t province, uint32_t group);
+              void                MAP_ProvinceHighlight(MAP* map, uint32_t province, ROSE_Color color);
+              void                MAP_ProvinceHighlightBorder(MAP* map, uint32_t province, ROSE_Color color);
+
+#endif /* MAP_HEADER_GUARD */
 
