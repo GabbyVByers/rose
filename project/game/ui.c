@@ -19,7 +19,7 @@ static constexpr uint32_t UI_INITIAL_CAPACITY = 64u;
 static constexpr uint32_t UI_NONE = UINT32_MAX;
 static constexpr uint32_t UI_IMAGE_SAMPLES = 8u;
 static constexpr size_t UI_TEXT_SIZE = 512u;
-static constexpr size_t UI_TYPED_SIZE = 32u;
+static constexpr size_t UI_SHORT_TEXT_SIZE = 32u;
 static constexpr size_t UI_HEX_SIZE = 8u;
 
 static constexpr float UI_FONT_SIZE = 15.0f;
@@ -31,20 +31,20 @@ static constexpr double UI_TOOLTIP_DELAY = 0.45;
 static constexpr double UI_DOUBLE_CLICK_TIME = 0.35;
 static constexpr double UI_CARET_PERIOD = 1.0;
 
-static constexpr ROSE_Color UI_COLOR_PANEL = { .r = 0.085f, .g = 0.09f, .b = 0.115f, .a = 0.96f };
-static constexpr ROSE_Color UI_COLOR_EDGE = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.55f };
-static constexpr ROSE_Color UI_COLOR_TITLE = { .r = 0.135f, .g = 0.145f, .b = 0.185f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_WIDGET = { .r = 0.175f, .g = 0.19f, .b = 0.24f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_WIDGET_HOVERED = { .r = 0.235f, .g = 0.255f, .b = 0.325f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_WIDGET_HELD = { .r = 0.3f, .g = 0.325f, .b = 0.41f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_FIELD = { .r = 0.045f, .g = 0.05f, .b = 0.065f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_ACCENT = { .r = 0.8f, .g = 0.235f, .b = 0.375f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_ACCENT_HOVERED = { .r = 0.88f, .g = 0.31f, .b = 0.45f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_SELECTION = { .r = 0.8f, .g = 0.235f, .b = 0.375f, .a = 0.45f };
-static constexpr ROSE_Color UI_COLOR_LINE = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.08f };
-static constexpr ROSE_Color UI_COLOR_TEXT = { .r = 0.91f, .g = 0.92f, .b = 0.95f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_TEXT_FAINT = { .r = 0.57f, .g = 0.6f, .b = 0.68f, .a = 1.0f };
-static constexpr ROSE_Color UI_COLOR_TEXT_DISABLED = { .r = 0.38f, .g = 0.4f, .b = 0.46f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_PANEL = { .r = 0.085f, .g = 0.09f, .b = 0.115f, .a = 0.96f };
+static constexpr ENGINE_Color UI_COLOR_EDGE = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.55f };
+static constexpr ENGINE_Color UI_COLOR_TITLE = { .r = 0.135f, .g = 0.145f, .b = 0.185f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_WIDGET = { .r = 0.175f, .g = 0.19f, .b = 0.24f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_WIDGET_HOVERED = { .r = 0.235f, .g = 0.255f, .b = 0.325f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_WIDGET_HELD = { .r = 0.3f, .g = 0.325f, .b = 0.41f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_FIELD = { .r = 0.045f, .g = 0.05f, .b = 0.065f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_ACCENT = { .r = 0.8f, .g = 0.235f, .b = 0.375f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_ACCENT_HOVERED = { .r = 0.88f, .g = 0.31f, .b = 0.45f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_SELECTION = { .r = 0.8f, .g = 0.235f, .b = 0.375f, .a = 0.45f };
+static constexpr ENGINE_Color UI_COLOR_LINE = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.08f };
+static constexpr ENGINE_Color UI_COLOR_TEXT = { .r = 0.91f, .g = 0.92f, .b = 0.95f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_TEXT_FAINT = { .r = 0.57f, .g = 0.6f, .b = 0.68f, .a = 1.0f };
+static constexpr ENGINE_Color UI_COLOR_TEXT_DISABLED = { .r = 0.38f, .g = 0.4f, .b = 0.46f, .a = 1.0f };
 
 typedef enum {
 	UI_IMAGE_CORNER,
@@ -69,7 +69,7 @@ typedef struct {
 } ui_box;
 
 typedef struct {
-	ROSE_Vertex2D* array;
+	ENGINE_Vertex* array;
 	uint32_t count;
 	uint32_t capacity;
 } ui_layer;
@@ -95,13 +95,6 @@ typedef struct {
 } ui_memory;
 
 typedef struct {
-	SDL_Keycode key;
-	bool is_control;
-	bool is_shift;
-	char text[UI_TYPED_SIZE];
-} ui_typed;
-
-typedef struct {
 	float hue;
 	float saturation;
 	float value;
@@ -115,14 +108,14 @@ typedef struct {
 } ui_state;
 
 struct UI {
+	ENGINE* engine;
 	ATLAS* atlas;
-	ROSE_Shape* shape;
-	SDL_Window* window;
+	ENGINE_Mesh* mesh;
 	float scale;
 	float line;
 	float gap;
 	float padding;
-	ROSE_Vec2 screen;
+	ENGINE_Vec2 screen;
 	ui_layer background;
 	ui_layer overlay;
 	ui_layer composed;
@@ -135,8 +128,8 @@ struct UI {
 	uint32_t hovered_window;
 	ui_memory memory[UI_MEMORY_MAXIMUM];
 	uint32_t memory_count;
-	ROSE_Vec2 mouse;
-	ROSE_Vec2 grab;
+	ENGINE_Vec2 mouse;
+	ENGINE_Vec2 grab;
 	float wheel;
 	bool is_down;
 	bool is_pressed;
@@ -157,16 +150,14 @@ struct UI {
 	struct { uint32_t id; uint32_t next; double since; } hover;
 	struct { uint32_t id; double time; } click;
 	struct { size_t caret; size_t anchor; float scroll; bool is_changed; double since; char original[UI_TEXT_SIZE]; } text;
-	struct { uint32_t id; ui_hsv hsv; ROSE_Color color; bool is_changed; char hex[UI_HEX_SIZE]; } picker;
-	struct { ui_typed* array; uint32_t count; uint32_t capacity; } typed;
+	struct { uint32_t id; ui_hsv hsv; ENGINE_Color color; bool is_changed; char hex[UI_HEX_SIZE]; } picker;
 };
 
 static void* ui_allocated(void*);
 static void* ui_reserved(void*, uint32_t, uint32_t*, size_t);
-static bool SDLCALL ui_watch(void*, SDL_Event*);
-static ATLAS* ui_create_atlas(const char*, float);
+static ATLAS* ui_create_atlas(ENGINE*, const char*, float);
 static bool ui_image_covers(ui_image, float, float);
-static float ui_segment_distance(float, float, ROSE_Vec2, ROSE_Vec2);
+static float ui_segment_distance(float, float, ENGINE_Vec2, ENGINE_Vec2);
 static uint32_t ui_id(const UI*, const char*);
 static float* ui_remember(UI*, uint32_t, float);
 static ui_window* ui_find_window(UI*, uint32_t, UI_WindowOptions);
@@ -175,56 +166,53 @@ static void ui_place_window(UI*, ui_window*, UI_WindowOptions);
 static void ui_drag_window(UI*, ui_window*, ui_box);
 static void ui_find_hovered_window(UI*);
 static ui_box ui_place(UI*, float);
-static bool ui_contains(ui_box, ROSE_Vec2);
+static bool ui_contains(ui_box, ENGINE_Vec2);
 static ui_box ui_overlap(ui_box, ui_box);
 static ui_box ui_inset(ui_box, float);
 static float ui_width(ui_box);
 static float ui_height(ui_box);
 static ui_state ui_interact(UI*, uint32_t, ui_box);
-static ROSE_Color ui_widget_color(ui_state);
-static void ui_push_quad(UI*, ui_box, ROSE_Vec2, ROSE_Vec2, const ROSE_Color[4]);
-static void ui_push_sloped_quad(UI*, const ROSE_Vec2[4], const ROSE_Color[4]);
-static void ui_draw_box(UI*, ui_box, ROSE_Color);
-static void ui_draw_gradient(UI*, ui_box, ROSE_Color, ROSE_Color, ROSE_Color, ROSE_Color);
-static void ui_draw_round_box(UI*, ui_box, ROSE_Color);
-static void ui_draw_image(UI*, ui_image, ROSE_Vec2, ROSE_Color);
-static float ui_draw_text(UI*, ROSE_Vec2, const char*, size_t, ROSE_Color);
-static void ui_draw_label(UI*, ui_box, const char*, ROSE_Color, float);
-static float ui_draw_wrapped(UI*, ui_box, const char*, ROSE_Color, bool);
+static ENGINE_Color ui_widget_color(ui_state);
+static void ui_push_quad(UI*, ui_box, ENGINE_Vec2, ENGINE_Vec2, const ENGINE_Color[4]);
+static void ui_push_sloped_quad(UI*, const ENGINE_Vec2[4], const ENGINE_Color[4]);
+static void ui_draw_box(UI*, ui_box, ENGINE_Color);
+static void ui_draw_gradient(UI*, ui_box, ENGINE_Color, ENGINE_Color, ENGINE_Color, ENGINE_Color);
+static void ui_draw_round_box(UI*, ui_box, ENGINE_Color);
+static void ui_draw_image(UI*, ui_image, ENGINE_Vec2, ENGINE_Color);
+static float ui_draw_text(UI*, ENGINE_Vec2, const char*, size_t, ENGINE_Color);
+static void ui_draw_label(UI*, ui_box, const char*, ENGINE_Color, float);
+static float ui_draw_wrapped(UI*, ui_box, const char*, ENGINE_Color, bool);
 static size_t ui_fitting(const UI*, const char*, size_t, float);
 static float ui_scroll_bar(UI*, uint32_t, ui_box, float, float, float);
-static void ui_show_text(UI*, ROSE_Color, const char*, va_list);
+static void ui_show_text(UI*, ENGINE_Color, const char*, va_list);
 static size_t ui_next(const char*, size_t);
 static size_t ui_previous(const char*, size_t);
 static size_t ui_text_position(const UI*, const char*, float);
 static void ui_edit_text(UI*, char*, size_t);
 static void ui_insert_text(UI*, char*, size_t, const char*);
 static void ui_delete_selection(UI*, char*);
-static ui_hsv ui_hsv_from(ROSE_Color, ui_hsv);
-static ROSE_Color ui_hsv_color(ui_hsv);
-static ROSE_Color ui_faded(ROSE_Color, float);
-static bool ui_same_color(ROSE_Color, ROSE_Color);
+static ui_hsv ui_hsv_from(ENGINE_Color, ui_hsv);
+static ENGINE_Color ui_hsv_color(ui_hsv);
+static ENGINE_Color ui_faded(ENGINE_Color, float);
+static bool ui_same_color(ENGINE_Color, ENGINE_Color);
 
 /*
  *   API
  */
 
-UI* UI_Create(const char* const font)
+UI* UI_Create(ENGINE* const engine, const char* const font)
 {
 	UI* const ui = (UI*)ui_allocated(calloc(1, sizeof(*ui)));
-	int window_count = 0;
-	SDL_Window** const windows = SDL_GetWindows(&window_count);
-	ui->window = (windows != nullptr && window_count > 0) ? windows[0] : nullptr;
-	ui->scale = (ui->window != nullptr) ? ROSE_Clamp(SDL_GetWindowDisplayScale(ui->window), 1.0f, 3.0f) : 1.0f;
-	SDL_free((void*)windows);
-	ui->atlas = ui_create_atlas(font, ui->scale);
+	ui->engine = engine;
+	ui->scale = ENGINE_Clamp(SDL_GetWindowDisplayScale(ENGINE_WindowHandle(engine)), 1.0f, 3.0f);
+	ui->atlas = ui_create_atlas(engine, font, ui->scale);
+	ui->mesh = ENGINE_MeshCreate(engine);
 	ui->line = roundf(24.0f * ui->scale);
 	ui->gap = roundf(5.0f * ui->scale);
 	ui->padding = roundf(10.0f * ui->scale);
 	ui->current = UI_NONE;
 	ui->hovered_window = UI_NONE;
-	ui->screen = ROSE_WindowSize();
-	SDL_AddEventWatch(ui_watch, ui);
+	ui->screen = ENGINE_WindowSize(ui->engine);
 	return ui;
 }
 
@@ -236,33 +224,30 @@ void UI_Destroy(UI* const ui)
 		return;
 	}
 	
-	SDL_RemoveEventWatch(ui_watch, ui);
-	
 	for (i = 0; i < ui->window_count; i++) {
 		free(ui->windows[i].layer.array);
 	}
 	
 	ATLAS_Destroy(ui->atlas);
-	ROSE_ShapeDestroy(ui->shape);
+	ENGINE_MeshDestroy(ui->mesh);
 	free(ui->background.array);
 	free(ui->overlay.array);
 	free(ui->composed.array);
 	free(ui->drawn.array);
-	free(ui->typed.array);
 	free(ui);
 }
 
 void UI_Begin(UI* const ui)
 {
-	const ROSE_Vec2 screen = ROSE_WindowSize();
-	const bool is_any_down = ROSE_MousePressing(ROSE_MOUSE_LEFT) || ROSE_MousePressing(ROSE_MOUSE_MIDDLE) || ROSE_MousePressing(ROSE_MOUSE_RIGHT);
-	const bool is_any_pressed = ROSE_MousePressed(ROSE_MOUSE_LEFT) || ROSE_MousePressed(ROSE_MOUSE_MIDDLE) || ROSE_MousePressed(ROSE_MOUSE_RIGHT);
+	const ENGINE_Vec2 screen = ENGINE_WindowSize(ui->engine);
+	const bool is_any_down = ENGINE_MousePressing(ui->engine, SDL_BUTTON_LEFT) || ENGINE_MousePressing(ui->engine, SDL_BUTTON_MIDDLE) || ENGINE_MousePressing(ui->engine, SDL_BUTTON_RIGHT);
+	const bool is_any_pressed = ENGINE_MousePressed(ui->engine, SDL_BUTTON_LEFT) || ENGINE_MousePressed(ui->engine, SDL_BUTTON_MIDDLE) || ENGINE_MousePressed(ui->engine, SDL_BUTTON_RIGHT);
 	uint32_t i = 0;
-	ui->mouse = ROSE_MousePosition();
-	ui->is_down = ROSE_MousePressing(ROSE_MOUSE_LEFT);
-	ui->is_pressed = ROSE_MousePressed(ROSE_MOUSE_LEFT);
-	ui->is_released = ROSE_MouseReleased(ROSE_MOUSE_LEFT);
-	ui->wheel = ROSE_MouseScroll();
+	ui->mouse = ENGINE_MousePosition(ui->engine);
+	ui->is_down = ENGINE_MousePressing(ui->engine, SDL_BUTTON_LEFT);
+	ui->is_pressed = ENGINE_MousePressed(ui->engine, SDL_BUTTON_LEFT);
+	ui->is_released = ENGINE_MouseReleased(ui->engine, SDL_BUTTON_LEFT);
+	ui->wheel = ENGINE_MouseScroll(ui->engine);
 	ui->unfocused = 0;
 	ui->is_focus_seen = false;
 	ui->hover.next = 0;
@@ -304,6 +289,7 @@ void UI_Begin(UI* const ui)
 
 void UI_End(UI* const ui)
 {
+	SDL_Window* const handle = ENGINE_WindowHandle(ui->engine);
 	uint32_t i = 0;
 	assert(ui->current == UI_NONE);
 	
@@ -317,10 +303,9 @@ void UI_End(UI* const ui)
 	
 	if (ui->hover.next != ui->hover.id) {
 		ui->hover.id = ui->hover.next;
-		ui->hover.since = ROSE_WindowTime();
+		ui->hover.since = ENGINE_Time();
 	}
 	
-	ui->typed.count = 0;
 	ui->composed.count = 0;
 	ui->layer = &ui->composed;
 	
@@ -332,54 +317,40 @@ void UI_End(UI* const ui)
 		if (layer->count > 0 && (!is_window || window->is_shown)) {
 			while (ui->composed.count + layer->count >= ui->composed.capacity) {
 				const uint32_t capacity = ui->composed.capacity;
-				ui->composed.array = (ROSE_Vertex2D*)ui_reserved(ui->composed.array, capacity, &ui->composed.capacity, sizeof(ROSE_Vertex2D));
+				ui->composed.array = (ENGINE_Vertex*)ui_reserved(ui->composed.array, capacity, &ui->composed.capacity, sizeof(ENGINE_Vertex));
 			}
 			
-			memcpy(&ui->composed.array[ui->composed.count], layer->array, layer->count * sizeof(ROSE_Vertex2D));
+			memcpy(&ui->composed.array[ui->composed.count], layer->array, layer->count * sizeof(ENGINE_Vertex));
 			ui->composed.count += layer->count;
 		}
 	}
 	
-	if (ui->window != nullptr && SDL_TextInputActive(ui->window) != (ui->focused != 0)) {
+	if (SDL_TextInputActive(handle) != (ui->focused != 0)) {
 		if (ui->focused != 0) {
-			SDL_StartTextInput(ui->window);
+			SDL_StartTextInput(handle);
 		}
 		
 		else {
-			SDL_StopTextInput(ui->window);
+			SDL_StopTextInput(handle);
 		}
 	}
 }
 
 void UI_Draw(UI* const ui)
 {
-	const ROSE_Draw2D draw = {
-		.scale = 1.0f,
-		.color = ROSE_COLOR_WHITE,
-		.texture = ATLAS_Texture(ui->atlas),
-		.primitive = ROSE_TRIANGLES,
-	};
 	const uint32_t count = ui->composed.count;
 	
-	if (count == 0) {
-		return;
-	}
-	
-	if (count != ui->drawn.count || memcmp(ui->composed.array, ui->drawn.array, count * sizeof(ROSE_Vertex2D)) != 0) {
+	if (count != ui->drawn.count || memcmp(ui->composed.array, ui->drawn.array, count * sizeof(ENGINE_Vertex)) != 0) {
 		const ui_layer drawn = ui->drawn;
 		ui->drawn = ui->composed;
 		ui->composed = drawn;
-		
-		if (ui->shape == nullptr) {
-			ui->shape = ROSE_ShapeCreate(ui->drawn.array, count);
-		}
-		
-		else {
-			ROSE_ShapeUpdate(ui->shape, ui->drawn.array, count);
-		}
+		ENGINE_MeshUpdate(ui->mesh, ui->drawn.array, count);
 	}
 	
-	ROSE_ShapeDraw(ui->shape, draw);
+	ENGINE_MeshDraw(ui->mesh, (ENGINE_DrawOptions) {
+		.texture = ATLAS_Texture(ui->atlas),
+		.camera = ENGINE_FlatCamera(ui->engine, (ENGINE_Vec2) { .x = 0.0f, .y = 0.0f }, 1.0f),
+	});
 }
 
 bool UI_HasMouse(const UI* const ui)
@@ -413,7 +384,7 @@ bool UI_WindowBegin(UI* const ui, const char* const title, const UI_WindowOption
 	
 	if (!options.is_bar) {
 		const ui_box label = { .left = title_box.left + ui->line, .top = title_box.top, .right = title_box.right - ui->padding, .bottom = title_box.bottom };
-		const ROSE_Vec2 arrow = { .x = title_box.left + ui->line * 0.6f, .y = (title_box.top + title_box.bottom) * 0.5f };
+		const ENGINE_Vec2 arrow = { .x = title_box.left + ui->line * 0.6f, .y = (title_box.top + title_box.bottom) * 0.5f };
 		ui_drag_window(ui, window, title_box);
 		ui_draw_round_box(ui, ui_inset(window->box, -1.0f), UI_COLOR_EDGE);
 		ui_draw_round_box(ui, window->box, UI_COLOR_PANEL);
@@ -472,7 +443,7 @@ void UI_WindowEnd(UI* const ui)
 		state = ui_interact(ui, id, grip);
 		
 		if (state.is_pressed) {
-			ui->grab = (ROSE_Vec2) { .x = ui->mouse.x - window->box.right, .y = ui->mouse.y - window->box.bottom };
+			ui->grab = (ENGINE_Vec2) { .x = ui->mouse.x - window->box.right, .y = ui->mouse.y - window->box.bottom };
 		}
 		
 		if (state.is_held) {
@@ -480,7 +451,7 @@ void UI_WindowEnd(UI* const ui)
 			window->height = (window->height > 0.0f) ? fmaxf(ui->mouse.y - ui->grab.y - window->box.top, ui->line * 8.0f) : 0.0f;
 		}
 		
-		ui_draw_image(ui, UI_IMAGE_KNOB, (ROSE_Vec2) { .x = grip.right - ui->gap, .y = grip.bottom - ui->gap }, ui_faded(UI_COLOR_TEXT_FAINT, (state.is_hovered || state.is_held) ? 0.9f : 0.25f));
+		ui_draw_image(ui, UI_IMAGE_KNOB, (ENGINE_Vec2) { .x = grip.right - ui->gap, .y = grip.bottom - ui->gap }, ui_faded(UI_COLOR_TEXT_FAINT, (state.is_hovered || state.is_held) ? 0.9f : 0.25f));
 	}
 	
 	ui->current = UI_NONE;
@@ -496,7 +467,7 @@ bool UI_Section(UI* const ui, const char* const title, const bool starts_open)
 	const ui_state state = ui_interact(ui, id, box);
 	const ui_box label = { .left = box.left + ui->line, .top = box.top, .right = box.right, .bottom = box.bottom };
 	const ui_box line = { .left = box.left, .top = box.bottom - 1.0f, .right = box.right, .bottom = box.bottom };
-	const ROSE_Vec2 arrow = { .x = box.left + ui->line * 0.35f, .y = (box.top + box.bottom) * 0.5f };
+	const ENGINE_Vec2 arrow = { .x = box.left + ui->line * 0.35f, .y = (box.top + box.bottom) * 0.5f };
 	
 	if (state.is_clicked) {
 		*is_open = 1.0f - *is_open;
@@ -546,7 +517,7 @@ void UI_TextFaint(UI* const ui, const char* const format, ...)
 	va_end(arguments);
 }
 
-void UI_TextColored(UI* const ui, const ROSE_Color color, const char* const format, ...)
+void UI_TextColored(UI* const ui, const ENGINE_Color color, const char* const format, ...)
 {
 	va_list arguments = { 0 };
 	va_start(arguments, format);
@@ -565,7 +536,7 @@ void UI_TextRight(UI* const ui, const char* const format, ...)
 	ui_draw_label(ui, box, text, UI_COLOR_TEXT_FAINT, 1.0f);
 }
 
-void UI_Swatch(UI* const ui, const ROSE_Color color, const char* const format, ...)
+void UI_Swatch(UI* const ui, const ENGINE_Color color, const char* const format, ...)
 {
 	const ui_box box = ui_place(ui, ui->line);
 	const float size = roundf(ui->line * 0.65f);
@@ -596,7 +567,7 @@ bool UI_Choice(UI* const ui, const char* const label, const char* const shortcut
 	const ui_box box = ui_place(ui, ui->line);
 	const ui_state state = ui_interact(ui, ui_id(ui, label), box);
 	const ui_box inner = ui_inset(box, ui->gap);
-	const ROSE_Color chosen_color = state.is_hovered ? UI_COLOR_ACCENT_HOVERED : UI_COLOR_ACCENT;
+	const ENGINE_Color chosen_color = state.is_hovered ? UI_COLOR_ACCENT_HOVERED : UI_COLOR_ACCENT;
 	ui_draw_round_box(ui, box, is_chosen ? chosen_color : ui_widget_color(state));
 	ui_draw_label(ui, inner, label, UI_COLOR_TEXT, 0.0f);
 	ui_draw_label(ui, inner, shortcut, is_chosen ? ui_faded(UI_COLOR_TEXT, 0.7f) : UI_COLOR_TEXT_FAINT, 1.0f);
@@ -619,7 +590,7 @@ bool UI_Checkbox(UI* const ui, const char* const label, bool* const value)
 	ui_draw_round_box(ui, square, *value ? UI_COLOR_ACCENT : ui_widget_color(state));
 	
 	if (*value) {
-		ui_draw_image(ui, UI_IMAGE_CHECK, (ROSE_Vec2) { .x = (square.left + square.right) * 0.5f, .y = (square.top + square.bottom) * 0.5f }, UI_COLOR_TEXT);
+		ui_draw_image(ui, UI_IMAGE_CHECK, (ENGINE_Vec2) { .x = (square.left + square.right) * 0.5f, .y = (square.top + square.bottom) * 0.5f }, UI_COLOR_TEXT);
 	}
 	
 	ui_draw_label(ui, text, label, UI_COLOR_TEXT, 0.0f);
@@ -632,15 +603,15 @@ bool UI_Slider(UI* const ui, const char* const label, int* const value, const in
 	const ui_state state = ui_interact(ui, ui_id(ui, label), box);
 	const int before = *value;
 	ui_box filled = box;
-	char text[UI_TYPED_SIZE] = { 0 };
+	char text[UI_SHORT_TEXT_SIZE] = { 0 };
 	
 	if (state.is_held) {
-		const float along = ROSE_Clamp((ui->mouse.x - box.left) / ui_width(box), 0.0f, 1.0f);
+		const float along = ENGINE_Clamp((ui->mouse.x - box.left) / ui_width(box), 0.0f, 1.0f);
 		*value = minimum + (int)roundf((float)(maximum - minimum) * along * along);
 	}
 	
 	snprintf(text, sizeof(text), "%d", *value);
-	filled.right = roundf(box.left + ui_width(box) * sqrtf(ROSE_Clamp((float)(*value - minimum) / (float)(maximum - minimum), 0.0f, 1.0f)));
+	filled.right = roundf(box.left + ui_width(box) * sqrtf(ENGINE_Clamp((float)(*value - minimum) / (float)(maximum - minimum), 0.0f, 1.0f)));
 	ui_draw_round_box(ui, box, ui_widget_color(state));
 	ui_draw_round_box(ui, filled, ui_faded(UI_COLOR_ACCENT, state.is_held ? 0.9f : 0.7f));
 	ui_draw_label(ui, ui_inset(box, ui->gap), label, UI_COLOR_TEXT, 0.0f);
@@ -664,7 +635,7 @@ UI_Edit UI_Input(UI* const ui, const char* const id, const char* const hint, cha
 	const ui_state state = ui_interact(ui, key, box);
 	const float baseline = roundf((box.top + box.bottom + ATLAS_CapitalHeight(ui->atlas)) * 0.5f);
 	UI_Edit edit = UI_UNCHANGED;
-	ROSE_Vec2 at = { .x = inner.left, .y = baseline };
+	ENGINE_Vec2 at = { .x = inner.left, .y = baseline };
 	
 	if (state.is_pressed) {
 		if (ui->unfocused != key) {
@@ -682,7 +653,7 @@ UI_Edit UI_Input(UI* const ui, const char* const id, const char* const hint, cha
 		ui->text.scroll = 0.0f;
 		ui->text.anchor = 0;
 		ui->text.caret = strlen(buffer);
-		ui->text.since = ROSE_WindowTime();
+		ui->text.since = ENGINE_Time();
 		snprintf(ui->text.original, sizeof(ui->text.original), "%s", buffer);
 		ui->is_focus_new = false;
 	}
@@ -694,7 +665,7 @@ UI_Edit UI_Input(UI* const ui, const char* const id, const char* const hint, cha
 		
 		if (state.is_held) {
 			ui->text.caret = ui_text_position(ui, buffer, ui->mouse.x - inner.left + ui->text.scroll);
-			ui->text.since = ROSE_WindowTime();
+			ui->text.since = ENGINE_Time();
 		}
 		
 		ui_edit_text(ui, buffer, size);
@@ -714,9 +685,9 @@ UI_Edit UI_Input(UI* const ui, const char* const id, const char* const hint, cha
 	if (ui->focused == key) {
 		const float caret = ATLAS_TextWidth(ui->atlas, buffer, ui->text.caret);
 		const float anchor = ATLAS_TextWidth(ui->atlas, buffer, ui->text.anchor);
-		const double phase = fmod(ROSE_WindowTime() - ui->text.since, UI_CARET_PERIOD);
+		const double phase = fmod(ENGINE_Time() - ui->text.since, UI_CARET_PERIOD);
 		ui_box selection = { .left = 0.0f, .top = box.top + ui->gap * 0.8f, .right = 0.0f, .bottom = box.bottom - ui->gap * 0.8f };
-		ui->text.scroll = ROSE_Clamp(ui->text.scroll, caret - ui_width(inner) + 2.0f, caret);
+		ui->text.scroll = ENGINE_Clamp(ui->text.scroll, caret - ui_width(inner) + 2.0f, caret);
 		ui->text.scroll = fmaxf(ui->text.scroll, 0.0f);
 		at.x = roundf(inner.left - ui->text.scroll);
 		selection.left = at.x + fminf(caret, anchor);
@@ -739,7 +710,7 @@ UI_Edit UI_Input(UI* const ui, const char* const id, const char* const hint, cha
 	return edit;
 }
 
-UI_Edit UI_ColorPicker(UI* const ui, const char* const id, ROSE_Color* const color)
+UI_Edit UI_ColorPicker(UI* const ui, const char* const id, ENGINE_Color* const color)
 {
 	const uint32_t key = ui_id(ui, id);
 	const ui_box box = ui_place(ui, ui->line * 5.0f);
@@ -748,13 +719,13 @@ UI_Edit UI_ColorPicker(UI* const ui, const char* const id, ROSE_Color* const col
 	const ui_box bar = { .left = box.right - bar_width, .top = box.top, .right = box.right, .bottom = box.bottom };
 	const ui_state square_state = ui_interact(ui, key ^ 1u, square);
 	const ui_state bar_state = ui_interact(ui, key ^ 2u, bar);
-	const ROSE_Color before = *color;
+	const ENGINE_Color before = *color;
 	UI_Edit edit = UI_UNCHANGED, hex_edit = UI_UNCHANGED;
 	ui_hsv hsv = { .hue = 0.0f };
-	ROSE_Vec2 knob = { .x = 0.0f };
+	ENGINE_Vec2 knob = { .x = 0.0f };
 	unsigned red = 0, green = 0, blue = 0;
 	uint32_t i = 0;
-	char hex_id[UI_TYPED_SIZE] = { 0 };
+	char hex_id[UI_SHORT_TEXT_SIZE] = { 0 };
 	
 	if (ui->picker.id != key || !ui_same_color(ui->picker.color, *color)) {
 		ui->picker.hsv = ui_hsv_from(*color, ui->picker.hsv);
@@ -767,12 +738,12 @@ UI_Edit UI_ColorPicker(UI* const ui, const char* const id, ROSE_Color* const col
 	hsv = ui->picker.hsv;
 	
 	if (square_state.is_held) {
-		hsv.saturation = ROSE_Clamp((ui->mouse.x - square.left) / ui_width(square), 0.0f, 1.0f);
-		hsv.value = 1.0f - ROSE_Clamp((ui->mouse.y - square.top) / ui_height(square), 0.0f, 1.0f);
+		hsv.saturation = ENGINE_Clamp((ui->mouse.x - square.left) / ui_width(square), 0.0f, 1.0f);
+		hsv.value = 1.0f - ENGINE_Clamp((ui->mouse.y - square.top) / ui_height(square), 0.0f, 1.0f);
 	}
 	
 	if (bar_state.is_held) {
-		hsv.hue = ROSE_Clamp((ui->mouse.y - bar.top) / ui_height(bar), 0.0f, 0.999f);
+		hsv.hue = ENGINE_Clamp((ui->mouse.y - bar.top) / ui_height(bar), 0.0f, 0.999f);
 	}
 	
 	if (square_state.is_held || bar_state.is_held) {
@@ -780,31 +751,31 @@ UI_Edit UI_ColorPicker(UI* const ui, const char* const id, ROSE_Color* const col
 		ui->picker.hsv = hsv;
 	}
 	
-	ui_draw_gradient(ui, square, ROSE_COLOR_WHITE, ui_hsv_color((ui_hsv) { .hue = hsv.hue, .saturation = 1.0f, .value = 1.0f }),
-		ROSE_COLOR_WHITE, ui_hsv_color((ui_hsv) { .hue = hsv.hue, .saturation = 1.0f, .value = 1.0f }));
-	ui_draw_gradient(ui, square, ui_faded(ROSE_COLOR_BLACK, 0.0f), ui_faded(ROSE_COLOR_BLACK, 0.0f), ROSE_COLOR_BLACK, ROSE_COLOR_BLACK);
+	ui_draw_gradient(ui, square, ENGINE_COLOR_WHITE, ui_hsv_color((ui_hsv) { .hue = hsv.hue, .saturation = 1.0f, .value = 1.0f }),
+		ENGINE_COLOR_WHITE, ui_hsv_color((ui_hsv) { .hue = hsv.hue, .saturation = 1.0f, .value = 1.0f }));
+	ui_draw_gradient(ui, square, ui_faded(ENGINE_COLOR_BLACK, 0.0f), ui_faded(ENGINE_COLOR_BLACK, 0.0f), ENGINE_COLOR_BLACK, ENGINE_COLOR_BLACK);
 	
 	for (i = 0; i < 6u; i++) {
 		const float height = ui_height(bar) / 6.0f;
 		const ui_box part = { .left = bar.left, .top = bar.top + height * (float)i, .right = bar.right, .bottom = bar.top + height * (float)(i + 1u) };
-		const ROSE_Color from = ui_hsv_color((ui_hsv) { .hue = (float)i / 6.0f, .saturation = 1.0f, .value = 1.0f });
-		const ROSE_Color to = ui_hsv_color((ui_hsv) { .hue = (float)(i + 1u) / 6.0f, .saturation = 1.0f, .value = 1.0f });
+		const ENGINE_Color from = ui_hsv_color((ui_hsv) { .hue = (float)i / 6.0f, .saturation = 1.0f, .value = 1.0f });
+		const ENGINE_Color to = ui_hsv_color((ui_hsv) { .hue = (float)(i + 1u) / 6.0f, .saturation = 1.0f, .value = 1.0f });
 		ui_draw_gradient(ui, part, from, from, to, to);
 	}
 	
-	knob = (ROSE_Vec2) { .x = square.left + hsv.saturation * ui_width(square), .y = square.top + (1.0f - hsv.value) * ui_height(square) };
-	ui_draw_image(ui, UI_IMAGE_CORNER, (ROSE_Vec2) { .x = knob.x + 1.0f, .y = knob.y + 1.0f }, ROSE_COLOR_BLACK);
-	ui_draw_image(ui, UI_IMAGE_CORNER, knob, ROSE_COLOR_WHITE);
-	knob = (ROSE_Vec2) { .x = 0.0f, .y = roundf(bar.top + hsv.hue * ui_height(bar)) };
-	ui_draw_box(ui, (ui_box) { .left = bar.left - 1.0f, .top = knob.y - 2.0f, .right = bar.right + 1.0f, .bottom = knob.y + 2.0f }, ROSE_COLOR_BLACK);
-	ui_draw_box(ui, (ui_box) { .left = bar.left, .top = knob.y - 1.0f, .right = bar.right, .bottom = knob.y + 1.0f }, ROSE_COLOR_WHITE);
+	knob = (ENGINE_Vec2) { .x = square.left + hsv.saturation * ui_width(square), .y = square.top + (1.0f - hsv.value) * ui_height(square) };
+	ui_draw_image(ui, UI_IMAGE_CORNER, (ENGINE_Vec2) { .x = knob.x + 1.0f, .y = knob.y + 1.0f }, ENGINE_COLOR_BLACK);
+	ui_draw_image(ui, UI_IMAGE_CORNER, knob, ENGINE_COLOR_WHITE);
+	knob = (ENGINE_Vec2) { .x = 0.0f, .y = roundf(bar.top + hsv.hue * ui_height(bar)) };
+	ui_draw_box(ui, (ui_box) { .left = bar.left - 1.0f, .top = knob.y - 2.0f, .right = bar.right + 1.0f, .bottom = knob.y + 2.0f }, ENGINE_COLOR_BLACK);
+	ui_draw_box(ui, (ui_box) { .left = bar.left, .top = knob.y - 1.0f, .right = bar.right, .bottom = knob.y + 1.0f }, ENGINE_COLOR_WHITE);
 	UI_Columns(ui, 2);
 	UI_Swatch(ui, *color, "#");
 	snprintf(hex_id, sizeof(hex_id), "#hex%u", key);
 	hex_edit = UI_Input(ui, hex_id, "RRGGBB", ui->picker.hex, 7u);
 	
 	if (hex_edit != UI_UNCHANGED && strlen(ui->picker.hex) == 6u && sscanf(ui->picker.hex, "%2x%2x%2x", &red, &green, &blue) == 3) {
-		*color = ROSE_COLOR_RGBA(red, green, blue, 255);
+		*color = ENGINE_COLOR_RGBA(red, green, blue, 255);
 		ui->picker.hsv = ui_hsv_from(*color, ui->picker.hsv);
 		ui->picker.color = *color;
 		ui->picker.is_changed = true;
@@ -888,9 +859,9 @@ UI_RowState UI_ListRow(UI* const ui, const uint32_t index, const UI_RowOptions o
 	UI_RowState row = { .is_clicked = state.is_clicked, .is_hovered = state.is_hovered };
 	
 	if (state.is_clicked) {
-		row.is_double_clicked = ui->click.id == id && ROSE_WindowTime() - ui->click.time < UI_DOUBLE_CLICK_TIME;
+		row.is_double_clicked = ui->click.id == id && ENGINE_Time() - ui->click.time < UI_DOUBLE_CLICK_TIME;
 		ui->click.id = id;
-		ui->click.time = ROSE_WindowTime();
+		ui->click.time = ENGINE_Time();
 	}
 	
 	if (options.is_chosen || state.is_hovered) {
@@ -922,7 +893,7 @@ void UI_ListEnd(UI* const ui)
 
 void UI_Tooltip(UI* const ui, const char* const format, ...)
 {
-	const bool has_waited = ui->hover.id == ui->last.id && ROSE_WindowTime() - ui->hover.since > UI_TOOLTIP_DELAY;
+	const bool has_waited = ui->hover.id == ui->last.id && ENGINE_Time() - ui->hover.since > UI_TOOLTIP_DELAY;
 	const ui_box clip = ui->clip;
 	ui_layer* const layer = ui->layer;
 	char text[UI_TEXT_SIZE] = { 0 };
@@ -942,7 +913,7 @@ void UI_Tooltip(UI* const ui, const char* const format, ...)
 	ui->clip = (ui_box) { .left = 0.0f, .top = 0.0f, .right = ui->screen.x, .bottom = ui->screen.y };
 	height = ui_draw_wrapped(ui, box, text, UI_COLOR_TEXT, false);
 	width = fminf(ATLAS_TextWidth(ui->atlas, text, strlen(text)), ui_width(box)) + ui->padding * 2.0f + 2.0f;
-	x = roundf(ROSE_Clamp(ui->mouse.x + ui->line * 0.6f, 0.0f, fmaxf(ui->screen.x - width, 0.0f)));
+	x = roundf(ENGINE_Clamp(ui->mouse.x + ui->line * 0.6f, 0.0f, fmaxf(ui->screen.x - width, 0.0f)));
 	y = roundf(ui->mouse.y + ui->line);
 	y = (y + height + ui->gap * 2.0f > ui->screen.y) ? roundf(ui->mouse.y - height - ui->gap * 4.0f) : y;
 	box = (ui_box) { .left = x, .top = y, .right = ceilf(x + width), .bottom = ceilf(y + height + ui->gap * 2.0f) };
@@ -956,50 +927,50 @@ void UI_Tooltip(UI* const ui, const char* const format, ...)
 	ui->clip = clip;
 }
 
-void UI_BackgroundLine(UI* const ui, const ROSE_Vec2 from, const ROSE_Vec2 to, const float thickness, const ROSE_Color color)
+void UI_BackgroundLine(UI* const ui, const ENGINE_Vec2 from, const ENGINE_Vec2 to, const float thickness, const ENGINE_Color color)
 {
-	const ROSE_Vec2 along = ROSE_Vec2Normalize(ROSE_Vec2Sub(to, from));
-	const ROSE_Vec2 side = { .x = -along.y, .y = along.x };
+	const ENGINE_Vec2 along = ENGINE_Vec2Normalize(ENGINE_Vec2Sub(to, from));
+	const ENGINE_Vec2 side = { .x = -along.y, .y = along.x };
 	const float inner = fmaxf(thickness * 0.5f - UI_FEATHER, 0.0f), outer = thickness * 0.5f + UI_FEATHER;
 	const float reach[4] = { -outer, -inner, inner, outer };
-	const ROSE_Color colors[4] = { ui_faded(color, 0.0f), color, color, ui_faded(color, 0.0f) };
+	const ENGINE_Color colors[4] = { ui_faded(color, 0.0f), color, color, ui_faded(color, 0.0f) };
 	ui_layer* const layer = ui->layer;
 	uint32_t i = 0;
 	ui->layer = &ui->background;
 	
 	for (i = 0; i < 3u; i++) {
-		const ROSE_Vec2 near = ROSE_Vec2Scale(side, reach[i]), far = ROSE_Vec2Scale(side, reach[i + 1u]);
-		const ROSE_Vec2 corners[4] = { ROSE_Vec2Add(from, near), ROSE_Vec2Add(to, near), ROSE_Vec2Add(to, far), ROSE_Vec2Add(from, far) };
-		const ROSE_Color corner_colors[4] = { colors[i], colors[i], colors[i + 1u], colors[i + 1u] };
+		const ENGINE_Vec2 near = ENGINE_Vec2Scale(side, reach[i]), far = ENGINE_Vec2Scale(side, reach[i + 1u]);
+		const ENGINE_Vec2 corners[4] = { ENGINE_Vec2Add(from, near), ENGINE_Vec2Add(to, near), ENGINE_Vec2Add(to, far), ENGINE_Vec2Add(from, far) };
+		const ENGINE_Color corner_colors[4] = { colors[i], colors[i], colors[i + 1u], colors[i + 1u] };
 		ui_push_sloped_quad(ui, corners, corner_colors);
 	}
 	
 	ui->layer = layer;
 }
 
-void UI_BackgroundCircle(UI* const ui, const ROSE_Vec2 center, const float radius, const float thickness, const ROSE_Color color)
+void UI_BackgroundCircle(UI* const ui, const ENGINE_Vec2 center, const float radius, const float thickness, const ENGINE_Color color)
 {
-	const uint32_t count = (uint32_t)ROSE_Clamp(radius, 12.0f, 128.0f);
+	const uint32_t count = (uint32_t)ENGINE_Clamp(radius, 12.0f, 128.0f);
 	const float inner = fmaxf(thickness * 0.5f - UI_FEATHER, 0.0f), outer = thickness * 0.5f + UI_FEATHER;
 	const float reach[4] = { fmaxf(radius - outer, 0.0f), fmaxf(radius - inner, 0.0f), radius + inner, radius + outer };
-	const ROSE_Color colors[4] = { ui_faded(color, 0.0f), color, color, ui_faded(color, 0.0f) };
+	const ENGINE_Color colors[4] = { ui_faded(color, 0.0f), color, color, ui_faded(color, 0.0f) };
 	const float turn = 6.2831853f / (float)count;
 	ui_layer* const layer = ui->layer;
 	uint32_t i = 0, k = 0;
 	ui->layer = &ui->background;
 	
 	for (k = 0; k < count; k++) {
-		const ROSE_Vec2 from = { .x = cosf(turn * (float)k), .y = sinf(turn * (float)k) };
-		const ROSE_Vec2 to = { .x = cosf(turn * (float)(k + 1u)), .y = sinf(turn * (float)(k + 1u)) };
+		const ENGINE_Vec2 from = { .x = cosf(turn * (float)k), .y = sinf(turn * (float)k) };
+		const ENGINE_Vec2 to = { .x = cosf(turn * (float)(k + 1u)), .y = sinf(turn * (float)(k + 1u)) };
 		
 		for (i = 0; i < 3u; i++) {
-			const ROSE_Vec2 corners[4] = {
-				ROSE_Vec2Add(center, ROSE_Vec2Scale(from, reach[i])),
-				ROSE_Vec2Add(center, ROSE_Vec2Scale(to, reach[i])),
-				ROSE_Vec2Add(center, ROSE_Vec2Scale(to, reach[i + 1u])),
-				ROSE_Vec2Add(center, ROSE_Vec2Scale(from, reach[i + 1u])),
+			const ENGINE_Vec2 corners[4] = {
+				ENGINE_Vec2Add(center, ENGINE_Vec2Scale(from, reach[i])),
+				ENGINE_Vec2Add(center, ENGINE_Vec2Scale(to, reach[i])),
+				ENGINE_Vec2Add(center, ENGINE_Vec2Scale(to, reach[i + 1u])),
+				ENGINE_Vec2Add(center, ENGINE_Vec2Scale(from, reach[i + 1u])),
 			};
-			const ROSE_Color corner_colors[4] = { colors[i], colors[i], colors[i + 1u], colors[i + 1u] };
+			const ENGINE_Color corner_colors[4] = { colors[i], colors[i], colors[i + 1u], colors[i + 1u] };
 			ui_push_sloped_quad(ui, corners, corner_colors);
 		}
 	}
@@ -1034,32 +1005,7 @@ static void* ui_reserved(void* const items, const uint32_t count, uint32_t* cons
 	return ui_allocated(realloc(items, *capacity * size));
 }
 
-static bool SDLCALL ui_watch(void* const data, SDL_Event* const event)
-{
-	UI* const ui = (UI*)data;
-	ui_typed typed = { .key = SDLK_UNKNOWN };
-	
-	if (event->type != SDL_EVENT_TEXT_INPUT && event->type != SDL_EVENT_KEY_DOWN) {
-		return true;
-	}
-	
-	if (event->type == SDL_EVENT_TEXT_INPUT) {
-		snprintf(typed.text, sizeof(typed.text), "%s", event->text.text);
-	}
-	
-	else {
-		typed.key = event->key.key;
-		typed.is_control = (event->key.mod & SDL_KMOD_CTRL) != 0;
-		typed.is_shift = (event->key.mod & SDL_KMOD_SHIFT) != 0;
-	}
-	
-	ui->typed.array = (ui_typed*)ui_reserved(ui->typed.array, ui->typed.count, &ui->typed.capacity, sizeof(typed));
-	ui->typed.array[ui->typed.count] = typed;
-	ui->typed.count++;
-	return true;
-}
-
-static ATLAS* ui_create_atlas(const char* const font, const float scale)
+static ATLAS* ui_create_atlas(ENGINE* const engine, const char* const font, const float scale)
 {
 	static constexpr float sizes[UI_IMAGE_COUNT] = { 8.0f, 5.0f, 9.0f, 9.0f, 12.0f };
 	ATLAS_Image images[UI_IMAGE_COUNT] = { [0] = { .width = 0 } };
@@ -1088,7 +1034,7 @@ static ATLAS* ui_create_atlas(const char* const font, const float scale)
 		}
 	}
 	
-	atlas = ATLAS_Create((ATLAS_Options) {
+	atlas = ATLAS_Create(engine, (ATLAS_Options) {
 		.font = font,
 		.size = roundf(UI_FONT_SIZE * scale),
 		.images = images,
@@ -1104,7 +1050,7 @@ static ATLAS* ui_create_atlas(const char* const font, const float scale)
 
 static bool ui_image_covers(const ui_image image, const float x, const float y)
 {
-	static constexpr ROSE_Vec2 check[3] = { { .x = 0.14f, .y = 0.52f }, { .x = 0.4f, .y = 0.78f }, { .x = 0.88f, .y = 0.24f } };
+	static constexpr ENGINE_Vec2 check[3] = { { .x = 0.14f, .y = 0.52f }, { .x = 0.4f, .y = 0.78f }, { .x = 0.88f, .y = 0.24f } };
 	
 	switch (image) {
 		case (UI_IMAGE_CLOSED): {
@@ -1123,12 +1069,12 @@ static bool ui_image_covers(const ui_image image, const float x, const float y)
 	}
 }
 
-static float ui_segment_distance(const float x, const float y, const ROSE_Vec2 from, const ROSE_Vec2 to)
+static float ui_segment_distance(const float x, const float y, const ENGINE_Vec2 from, const ENGINE_Vec2 to)
 {
-	const ROSE_Vec2 point = { .x = x - from.x, .y = y - from.y };
-	const ROSE_Vec2 along = ROSE_Vec2Sub(to, from);
-	const float part = ROSE_Clamp(ROSE_Vec2Dot(point, along) / ROSE_Vec2Dot(along, along), 0.0f, 1.0f);
-	return ROSE_Vec2Distance(point, ROSE_Vec2Scale(along, part));
+	const ENGINE_Vec2 point = { .x = x - from.x, .y = y - from.y };
+	const ENGINE_Vec2 along = ENGINE_Vec2Sub(to, from);
+	const float part = ENGINE_Clamp(ENGINE_Vec2Dot(point, along) / ENGINE_Vec2Dot(along, along), 0.0f, 1.0f);
+	return ENGINE_Vec2Distance(point, ENGINE_Vec2Scale(along, part));
 }
 
 static uint32_t ui_id(const UI* const ui, const char* const label)
@@ -1162,7 +1108,7 @@ static float* ui_remember(UI* const ui, const uint32_t id, const float initial)
 static ui_window* ui_find_window(UI* const ui, const uint32_t id, const UI_WindowOptions options)
 {
 	const float width = roundf(options.width * ui->scale);
-	const ROSE_Vec2 position = ROSE_Vec2Scale(options.position, ui->scale);
+	const ENGINE_Vec2 position = ENGINE_Vec2Scale(options.position, ui->scale);
 	ui_window* window = nullptr;
 	uint32_t i = 0;
 	
@@ -1214,8 +1160,8 @@ static void ui_place_window(UI* const ui, ui_window* const window, const UI_Wind
 		return;
 	}
 	
-	window->box.left = roundf(ROSE_Clamp(window->box.left, ui->line * 3.0f - window->width, fmaxf(ui->screen.x - ui->line * 3.0f, 0.0f)));
-	window->box.top = roundf(ROSE_Clamp(window->box.top, 0.0f, fmaxf(ui->screen.y - title * 2.0f, 0.0f)));
+	window->box.left = roundf(ENGINE_Clamp(window->box.left, ui->line * 3.0f - window->width, fmaxf(ui->screen.x - ui->line * 3.0f, 0.0f)));
+	window->box.top = roundf(ENGINE_Clamp(window->box.top, 0.0f, fmaxf(ui->screen.y - title * 2.0f, 0.0f)));
 	
 	if (!window->is_collapsed) {
 		const float room = ui->screen.y - window->box.top - title - UI_MARGIN * ui->scale;
@@ -1234,7 +1180,7 @@ static void ui_drag_window(UI* const ui, ui_window* const window, const ui_box t
 	const bool on_arrow = ui->mouse.x < title.left + ui->line;
 	
 	if (state.is_pressed) {
-		ui->grab = (ROSE_Vec2) { .x = ui->mouse.x - window->box.left, .y = ui->mouse.y - window->box.top };
+		ui->grab = (ENGINE_Vec2) { .x = ui->mouse.x - window->box.left, .y = ui->mouse.y - window->box.top };
 	}
 	
 	if (state.is_held && !on_arrow) {
@@ -1247,10 +1193,10 @@ static void ui_drag_window(UI* const ui, ui_window* const window, const ui_box t
 	}
 	
 	if (state.is_clicked) {
-		const bool is_double = ui->click.id == id && ROSE_WindowTime() - ui->click.time < UI_DOUBLE_CLICK_TIME;
+		const bool is_double = ui->click.id == id && ENGINE_Time() - ui->click.time < UI_DOUBLE_CLICK_TIME;
 		window->is_collapsed = (on_arrow || is_double) ? !window->is_collapsed : window->is_collapsed;
 		ui->click.id = is_double ? 0u : id;
-		ui->click.time = ROSE_WindowTime();
+		ui->click.time = ENGINE_Time();
 	}
 }
 
@@ -1295,7 +1241,7 @@ static ui_box ui_place(UI* const ui, const float height)
 	return box;
 }
 
-static bool ui_contains(const ui_box box, const ROSE_Vec2 point)
+static bool ui_contains(const ui_box box, const ENGINE_Vec2 point)
 {
 	return point.x >= box.left && point.y >= box.top && point.x < box.right && point.y < box.bottom;
 }
@@ -1347,12 +1293,12 @@ static ui_state ui_interact(UI* const ui, const uint32_t id, const ui_box box)
 	return state;
 }
 
-static ROSE_Color ui_widget_color(const ui_state state)
+static ENGINE_Color ui_widget_color(const ui_state state)
 {
 	return state.is_held ? UI_COLOR_WIDGET_HELD : state.is_hovered ? UI_COLOR_WIDGET_HOVERED : UI_COLOR_WIDGET;
 }
 
-static void ui_push_quad(UI* const ui, const ui_box box, const ROSE_Vec2 from, const ROSE_Vec2 to, const ROSE_Color colors[4])
+static void ui_push_quad(UI* const ui, const ui_box box, const ENGINE_Vec2 from, const ENGINE_Vec2 to, const ENGINE_Color colors[4])
 {
 	static constexpr uint32_t corners[6] = { 0, 1, 2, 0, 2, 3 };
 	const ui_box seen = ui_overlap(box, ui->clip);
@@ -1368,42 +1314,42 @@ static void ui_push_quad(UI* const ui, const ui_box box, const ROSE_Vec2 from, c
 	
 	for (i = 0; i < 6u; i++) {
 		const float u = across[corners[i]], v = down[corners[i]];
-		const ROSE_Color upper = {
-			.r = ROSE_Lerp(colors[0].r, colors[1].r, u),
-			.g = ROSE_Lerp(colors[0].g, colors[1].g, u),
-			.b = ROSE_Lerp(colors[0].b, colors[1].b, u),
-			.a = ROSE_Lerp(colors[0].a, colors[1].a, u),
+		const ENGINE_Color upper = {
+			.r = ENGINE_Lerp(colors[0].r, colors[1].r, u),
+			.g = ENGINE_Lerp(colors[0].g, colors[1].g, u),
+			.b = ENGINE_Lerp(colors[0].b, colors[1].b, u),
+			.a = ENGINE_Lerp(colors[0].a, colors[1].a, u),
 		};
-		const ROSE_Color lower = {
-			.r = ROSE_Lerp(colors[2].r, colors[3].r, u),
-			.g = ROSE_Lerp(colors[2].g, colors[3].g, u),
-			.b = ROSE_Lerp(colors[2].b, colors[3].b, u),
-			.a = ROSE_Lerp(colors[2].a, colors[3].a, u),
+		const ENGINE_Color lower = {
+			.r = ENGINE_Lerp(colors[2].r, colors[3].r, u),
+			.g = ENGINE_Lerp(colors[2].g, colors[3].g, u),
+			.b = ENGINE_Lerp(colors[2].b, colors[3].b, u),
+			.a = ENGINE_Lerp(colors[2].a, colors[3].a, u),
 		};
-		ui->layer->array = (ROSE_Vertex2D*)ui_reserved(ui->layer->array, ui->layer->count, &ui->layer->capacity, sizeof(ROSE_Vertex2D));
-		ui->layer->array[ui->layer->count] = (ROSE_Vertex2D) {
-			.position = { .x = ROSE_Lerp(box.left, box.right, u), .y = ROSE_Lerp(box.top, box.bottom, v) },
-			.texcoords = { .x = ROSE_Lerp(from.x, to.x, u), .y = ROSE_Lerp(from.y, to.y, v) },
+		ui->layer->array = (ENGINE_Vertex*)ui_reserved(ui->layer->array, ui->layer->count, &ui->layer->capacity, sizeof(ENGINE_Vertex));
+		ui->layer->array[ui->layer->count] = (ENGINE_Vertex) {
+			.position = { .x = ENGINE_Lerp(box.left, box.right, u), .y = ENGINE_Lerp(box.top, box.bottom, v) },
+			.texcoords = { .x = ENGINE_Lerp(from.x, to.x, u), .y = ENGINE_Lerp(from.y, to.y, v) },
 			.color = {
-				.r = ROSE_Lerp(upper.r, lower.r, v),
-				.g = ROSE_Lerp(upper.g, lower.g, v),
-				.b = ROSE_Lerp(upper.b, lower.b, v),
-				.a = ROSE_Lerp(upper.a, lower.a, v),
+				.r = ENGINE_Lerp(upper.r, lower.r, v),
+				.g = ENGINE_Lerp(upper.g, lower.g, v),
+				.b = ENGINE_Lerp(upper.b, lower.b, v),
+				.a = ENGINE_Lerp(upper.a, lower.a, v),
 			},
 		};
 		ui->layer->count++;
 	}
 }
 
-static void ui_push_sloped_quad(UI* const ui, const ROSE_Vec2 positions[4], const ROSE_Color colors[4])
+static void ui_push_sloped_quad(UI* const ui, const ENGINE_Vec2 positions[4], const ENGINE_Color colors[4])
 {
 	static constexpr uint32_t corners[6] = { 0, 1, 2, 0, 2, 3 };
-	const ROSE_Vec2 white = ATLAS_White(ui->atlas);
+	const ENGINE_Vec2 white = ATLAS_White(ui->atlas);
 	uint32_t i = 0;
 	
 	for (i = 0; i < 6u; i++) {
-		ui->layer->array = (ROSE_Vertex2D*)ui_reserved(ui->layer->array, ui->layer->count, &ui->layer->capacity, sizeof(ROSE_Vertex2D));
-		ui->layer->array[ui->layer->count] = (ROSE_Vertex2D) {
+		ui->layer->array = (ENGINE_Vertex*)ui_reserved(ui->layer->array, ui->layer->count, &ui->layer->capacity, sizeof(ENGINE_Vertex));
+		ui->layer->array[ui->layer->count] = (ENGINE_Vertex) {
 			.position = positions[corners[i]],
 			.texcoords = white,
 			.color = colors[corners[i]],
@@ -1412,24 +1358,24 @@ static void ui_push_sloped_quad(UI* const ui, const ROSE_Vec2 positions[4], cons
 	}
 }
 
-static void ui_draw_box(UI* const ui, const ui_box box, const ROSE_Color color)
+static void ui_draw_box(UI* const ui, const ui_box box, const ENGINE_Color color)
 {
 	ui_draw_gradient(ui, box, color, color, color, color);
 }
 
-static void ui_draw_gradient(UI* const ui, const ui_box box, const ROSE_Color top_left, const ROSE_Color top_right,
-	const ROSE_Color bottom_left, const ROSE_Color bottom_right)
+static void ui_draw_gradient(UI* const ui, const ui_box box, const ENGINE_Color top_left, const ENGINE_Color top_right,
+	const ENGINE_Color bottom_left, const ENGINE_Color bottom_right)
 {
-	const ROSE_Color colors[4] = { top_left, top_right, bottom_left, bottom_right };
+	const ENGINE_Color colors[4] = { top_left, top_right, bottom_left, bottom_right };
 	ui_push_quad(ui, box, ATLAS_White(ui->atlas), ATLAS_White(ui->atlas), colors);
 }
 
-static void ui_draw_round_box(UI* const ui, const ui_box box, const ROSE_Color color)
+static void ui_draw_round_box(UI* const ui, const ui_box box, const ENGINE_Color color)
 {
 	const ATLAS_Glyph* const corner = ATLAS_ImageGet(ui->atlas, UI_IMAGE_CORNER);
-	const ROSE_Vec2 from = corner->texcoords_from, to = corner->texcoords_to, middle = ROSE_Vec2Lerp(from, to, 0.5f);
+	const ENGINE_Vec2 from = corner->texcoords_from, to = corner->texcoords_to, middle = ENGINE_Vec2Lerp(from, to, 0.5f);
 	const float radius = corner->size.x * 0.5f;
-	const ROSE_Color colors[4] = { color, color, color, color };
+	const ENGINE_Color colors[4] = { color, color, color, color };
 	const ui_box inner = ui_inset(box, radius);
 	
 	if (ui_width(box) < radius * 2.0f || ui_height(box) < radius * 2.0f) {
@@ -1439,27 +1385,27 @@ static void ui_draw_round_box(UI* const ui, const ui_box box, const ROSE_Color c
 	
 	ui_push_quad(ui, (ui_box) { .left = box.left, .top = box.top, .right = inner.left, .bottom = inner.top }, from, middle, colors);
 	ui_push_quad(ui, (ui_box) { .left = inner.right, .top = box.top, .right = box.right, .bottom = inner.top },
-		(ROSE_Vec2) { .x = middle.x, .y = from.y }, (ROSE_Vec2) { .x = to.x, .y = middle.y }, colors);
+		(ENGINE_Vec2) { .x = middle.x, .y = from.y }, (ENGINE_Vec2) { .x = to.x, .y = middle.y }, colors);
 	ui_push_quad(ui, (ui_box) { .left = box.left, .top = inner.bottom, .right = inner.left, .bottom = box.bottom },
-		(ROSE_Vec2) { .x = from.x, .y = middle.y }, (ROSE_Vec2) { .x = middle.x, .y = to.y }, colors);
+		(ENGINE_Vec2) { .x = from.x, .y = middle.y }, (ENGINE_Vec2) { .x = middle.x, .y = to.y }, colors);
 	ui_push_quad(ui, (ui_box) { .left = inner.right, .top = inner.bottom, .right = box.right, .bottom = box.bottom }, middle, to, colors);
 	ui_draw_box(ui, (ui_box) { .left = inner.left, .top = box.top, .right = inner.right, .bottom = inner.top }, color);
 	ui_draw_box(ui, (ui_box) { .left = box.left, .top = inner.top, .right = box.right, .bottom = inner.bottom }, color);
 	ui_draw_box(ui, (ui_box) { .left = inner.left, .top = inner.bottom, .right = inner.right, .bottom = box.bottom }, color);
 }
 
-static void ui_draw_image(UI* const ui, const ui_image image, const ROSE_Vec2 center, const ROSE_Color color)
+static void ui_draw_image(UI* const ui, const ui_image image, const ENGINE_Vec2 center, const ENGINE_Color color)
 {
 	const ATLAS_Glyph* const glyph = ATLAS_ImageGet(ui->atlas, (uint32_t)image);
 	const float left = roundf(center.x - glyph->size.x * 0.5f), top = roundf(center.y - glyph->size.y * 0.5f);
 	const ui_box box = { .left = left, .top = top, .right = left + glyph->size.x, .bottom = top + glyph->size.y };
-	const ROSE_Color colors[4] = { color, color, color, color };
+	const ENGINE_Color colors[4] = { color, color, color, color };
 	ui_push_quad(ui, box, glyph->texcoords_from, glyph->texcoords_to, colors);
 }
 
-static float ui_draw_text(UI* const ui, const ROSE_Vec2 baseline, const char* const text, const size_t size, const ROSE_Color color)
+static float ui_draw_text(UI* const ui, const ENGINE_Vec2 baseline, const char* const text, const size_t size, const ENGINE_Color color)
 {
-	const ROSE_Color colors[4] = { color, color, color, color };
+	const ENGINE_Color colors[4] = { color, color, color, color };
 	uint32_t previous = 0;
 	float pen = baseline.x;
 	size_t at = 0;
@@ -1485,13 +1431,13 @@ static float ui_draw_text(UI* const ui, const ROSE_Vec2 baseline, const char* co
 	return pen;
 }
 
-static void ui_draw_label(UI* const ui, const ui_box box, const char* const text, const ROSE_Color color, const float align)
+static void ui_draw_label(UI* const ui, const ui_box box, const char* const text, const ENGINE_Color color, const float align)
 {
 	static constexpr char dots[] = "...";
 	const size_t size = strlen(text);
 	const float width = ATLAS_TextWidth(ui->atlas, text, size);
 	const float dots_width = ATLAS_TextWidth(ui->atlas, dots, sizeof(dots) - 1u);
-	ROSE_Vec2 baseline = {
+	ENGINE_Vec2 baseline = {
 		.x = roundf(box.left + fmaxf(ui_width(box) - width, 0.0f) * align),
 		.y = roundf((box.top + box.bottom + ATLAS_CapitalHeight(ui->atlas)) * 0.5f),
 	};
@@ -1505,7 +1451,7 @@ static void ui_draw_label(UI* const ui, const ui_box box, const char* const text
 	(void)ui_draw_text(ui, baseline, dots, sizeof(dots) - 1u, color);
 }
 
-static float ui_draw_wrapped(UI* const ui, const ui_box box, const char* const text, const ROSE_Color color, const bool is_drawn)
+static float ui_draw_wrapped(UI* const ui, const ui_box box, const char* const text, const ENGINE_Color color, const bool is_drawn)
 {
 	const float line = roundf(ui->line * 0.8f);
 	size_t start = 0;
@@ -1525,7 +1471,7 @@ static float ui_draw_wrapped(UI* const ui, const ui_box box, const char* const t
 		
 		if (is_drawn) {
 			const float baseline = roundf(box.top + height + (line + ATLAS_CapitalHeight(ui->atlas)) * 0.5f);
-			(void)ui_draw_text(ui, (ROSE_Vec2) { .x = box.left, .y = baseline }, &text[start], fitting, color);
+			(void)ui_draw_text(ui, (ENGINE_Vec2) { .x = box.left, .y = baseline }, &text[start], fitting, color);
 		}
 		
 		height += line;
@@ -1561,7 +1507,7 @@ static float ui_scroll_bar(UI* const ui, const uint32_t id, const ui_box box, co
 	const float limit = fmaxf(total - visible, 0.0f);
 	const float length = fmaxf(ui_height(box) * visible / fmaxf(total, 1.0f), ui->line);
 	const float travel = ui_height(box) - length;
-	float value = ROSE_Clamp(scroll, 0.0f, limit);
+	float value = ENGINE_Clamp(scroll, 0.0f, limit);
 	ui_state state = { .is_hovered = false };
 	ui_box handle = box;
 	
@@ -1578,7 +1524,7 @@ static float ui_scroll_bar(UI* const ui, const uint32_t id, const ui_box box, co
 	}
 	
 	if (state.is_held) {
-		value = ROSE_Clamp((ui->mouse.y - ui->grab.y - box.top) / travel, 0.0f, 1.0f) * limit;
+		value = ENGINE_Clamp((ui->mouse.y - ui->grab.y - box.top) / travel, 0.0f, 1.0f) * limit;
 	}
 	
 	handle.top = roundf(box.top + travel * value / limit);
@@ -1587,7 +1533,7 @@ static float ui_scroll_bar(UI* const ui, const uint32_t id, const ui_box box, co
 	return value;
 }
 
-static void ui_show_text(UI* const ui, const ROSE_Color color, const char* const format, va_list arguments)
+static void ui_show_text(UI* const ui, const ENGINE_Color color, const char* const format, va_list arguments)
 {
 	const float width = (ui_width(ui->content) - ui->gap * (float)(ui->row.columns - 1u)) / (float)ui->row.columns;
 	char text[UI_TEXT_SIZE] = { 0 };
@@ -1643,15 +1589,16 @@ static size_t ui_text_position(const UI* const ui, const char* const text, const
 
 static void ui_edit_text(UI* const ui, char* const buffer, const size_t size)
 {
-	uint32_t i = 0;
+	uint32_t count = 0, i = 0;
+	const ENGINE_Typed* const array = ENGINE_KeyboardTyped(ui->engine, &count);
 	ui->text.caret = (ui->text.caret > strlen(buffer)) ? strlen(buffer) : ui->text.caret;
 	ui->text.anchor = (ui->text.anchor > strlen(buffer)) ? strlen(buffer) : ui->text.anchor;
 	
-	for (i = 0; i < ui->typed.count && ui->focused != 0; i++) {
-		const ui_typed* const typed = &ui->typed.array[i];
+	for (i = 0; i < count && ui->focused != 0; i++) {
+		const ENGINE_Typed* const typed = &array[i];
 		const bool has_selection = ui->text.caret != ui->text.anchor;
 		bool is_move = false;
-		ui->text.since = ROSE_WindowTime();
+		ui->text.since = ENGINE_Time();
 		
 		if (typed->text[0] != '\0') {
 			ui_insert_text(ui, buffer, size, typed->text);
@@ -1776,7 +1723,7 @@ static void ui_delete_selection(UI* const ui, char* const buffer)
 	}
 }
 
-static ui_hsv ui_hsv_from(const ROSE_Color color, const ui_hsv fallback)
+static ui_hsv ui_hsv_from(const ENGINE_Color color, const ui_hsv fallback)
 {
 	const float highest = fmaxf(fmaxf(color.r, color.g), color.b), lowest = fminf(fminf(color.r, color.g), color.b);
 	const float range = highest - lowest;
@@ -1802,13 +1749,13 @@ static ui_hsv ui_hsv_from(const ROSE_Color color, const ui_hsv fallback)
 	return hsv;
 }
 
-static ROSE_Color ui_hsv_color(const ui_hsv hsv)
+static ENGINE_Color ui_hsv_color(const ui_hsv hsv)
 {
 	const float chroma = hsv.value * hsv.saturation, base = hsv.value - chroma;
-	const float red = ROSE_Clamp(fabsf(hsv.hue * 6.0f - 3.0f) - 1.0f, 0.0f, 1.0f);
-	const float green = ROSE_Clamp(2.0f - fabsf(hsv.hue * 6.0f - 2.0f), 0.0f, 1.0f);
-	const float blue = ROSE_Clamp(2.0f - fabsf(hsv.hue * 6.0f - 4.0f), 0.0f, 1.0f);
-	return ROSE_COLOR_RGBA(
+	const float red = ENGINE_Clamp(fabsf(hsv.hue * 6.0f - 3.0f) - 1.0f, 0.0f, 1.0f);
+	const float green = ENGINE_Clamp(2.0f - fabsf(hsv.hue * 6.0f - 2.0f), 0.0f, 1.0f);
+	const float blue = ENGINE_Clamp(2.0f - fabsf(hsv.hue * 6.0f - 4.0f), 0.0f, 1.0f);
+	return ENGINE_COLOR_RGBA(
 		roundf((base + chroma * red) * 255.0f),
 		roundf((base + chroma * green) * 255.0f),
 		roundf((base + chroma * blue) * 255.0f),
@@ -1816,12 +1763,12 @@ static ROSE_Color ui_hsv_color(const ui_hsv hsv)
 	);
 }
 
-static ROSE_Color ui_faded(const ROSE_Color color, const float alpha)
+static ENGINE_Color ui_faded(const ENGINE_Color color, const float alpha)
 {
-	return (ROSE_Color) { .r = color.r, .g = color.g, .b = color.b, .a = color.a * alpha };
+	return (ENGINE_Color) { .r = color.r, .g = color.g, .b = color.b, .a = color.a * alpha };
 }
 
-static bool ui_same_color(const ROSE_Color a, const ROSE_Color b)
+static bool ui_same_color(const ENGINE_Color a, const ENGINE_Color b)
 {
 	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 }

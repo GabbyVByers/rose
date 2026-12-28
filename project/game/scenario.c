@@ -63,11 +63,13 @@ static bool scenario_create_folder(const char*);
  *   API
  */
 
-SCENARIO* SCENARIO_Create(const SCENARIO_Paths paths)
+SCENARIO* SCENARIO_Create(ENGINE* const engine, const SCENARIO_Paths paths)
 {
 	SCENARIO* const scenario = (SCENARIO*)scenario_allocated(calloc(1, sizeof(*scenario)));
 	char message[SCENARIO_MESSAGE_SIZE] = { 0 };
-	const bool loaded = SCENARIO_Load(scenario, paths, message, sizeof(message));
+	bool loaded = false;
+	scenario->engine = engine;
+	loaded = SCENARIO_Load(scenario, paths, message, sizeof(message));
 	
 	if (message[0] != '\0') {
 		fprintf(stderr, "%s\n", message);
@@ -127,11 +129,11 @@ bool SCENARIO_Load(SCENARIO* const scenario, const SCENARIO_Paths paths, char* c
 		return false;
 	}
 	
-	map = MAP_CreateFromPixels(pixels, width, height);
+	map = MAP_Create(scenario->engine, pixels, width, height);
 	png_free(pixels);
 	
 	if (scenario->map != nullptr) {
-		const ROSE_Vec2 middle = MAP_FromScreen(scenario->map, ROSE_Vec2Scale(ROSE_WindowSize(), 0.5f));
+		const ENGINE_Vec2 middle = MAP_FromScreen(scenario->map, ENGINE_Vec2Scale(ENGINE_WindowSize(scenario->engine), 0.5f));
 		MAP_Focus(map, middle, MAP_Zoom(scenario->map));
 	}
 	
@@ -356,7 +358,7 @@ static uint32_t scenario_read_countries(WORLD* const world, const MAP* const map
 	
 	while (line != nullptr) {
 		unsigned red = 0, green = 0, blue = 0;
-		WORLD_Country entry = { .color = ROSE_COLOR_BLACK };
+		WORLD_Country entry = { .color = ENGINE_COLOR_BLACK };
 		
 		if (line[0] == '#' && country == WORLD_NONE) {
 			const size_t length = strlen(line);
@@ -366,7 +368,7 @@ static uint32_t scenario_read_countries(WORLD* const world, const MAP* const map
 		}
 		
 		else if (sscanf(line, "country %2x%2x%2x %63[^\n]", &red, &green, &blue, entry.name) == 4) {
-			entry.color = ROSE_COLOR_RGBA(red, green, blue, 255);
+			entry.color = ENGINE_COLOR_RGBA(red, green, blue, 255);
 			country = WORLD_CountryCreate(world, entry);
 		}
 		

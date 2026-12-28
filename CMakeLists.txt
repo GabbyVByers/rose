@@ -24,19 +24,11 @@ target_include_directories(png PUBLIC "${PROJECT_DIR}/libraries/png")
 add_library(font STATIC "${PROJECT_DIR}/libraries/font/font.c")
 target_include_directories(font PUBLIC "${PROJECT_DIR}/libraries/font")
 
-file(GLOB ROSE_SOURCES CONFIGURE_DEPENDS "${PROJECT_DIR}/rose/source/*.c")
-
-add_library(rose_lib STATIC ${ROSE_SOURCES})
-target_include_directories(rose_lib PUBLIC "${PROJECT_DIR}/rose")
-target_link_libraries(rose_lib PUBLIC SDL3::SDL3 PRIVATE png font)
-if(NOT WIN32)
-	target_link_libraries(rose_lib PRIVATE m)
-endif()
-
 add_executable(${PROJECT_NAME}
 	"${PROJECT_DIR}/main.c"
 	"${PROJECT_DIR}/game/atlas.c"
 	"${PROJECT_DIR}/game/editor.c"
+	"${PROJECT_DIR}/game/engine.c"
 	"${PROJECT_DIR}/game/map.c"
 	"${PROJECT_DIR}/game/names.c"
 	"${PROJECT_DIR}/game/scenario.c"
@@ -44,8 +36,8 @@ add_executable(${PROJECT_NAME}
 	"${PROJECT_DIR}/game/view.c"
 	"${PROJECT_DIR}/game/world.c"
 )
-target_link_libraries(${PROJECT_NAME} PRIVATE rose_lib png font)
-target_compile_definitions(${PROJECT_NAME} PRIVATE ROSE_PROJECT_DIR="${PROJECT_DIR}")
+target_link_libraries(${PROJECT_NAME} PRIVATE SDL3::SDL3 png font)
+target_compile_definitions(${PROJECT_NAME} PRIVATE GAME_PROJECT_DIR="${PROJECT_DIR}")
 
 set_target_properties(${PROJECT_NAME} PROPERTIES
 	RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"

@@ -19,7 +19,7 @@ typedef struct {
 	uint32_t target_count;
 } EDITOR_Options;
 
-[[nodiscard]] EDITOR* EDITOR_Create(SCENARIO* scenario, VIEW* view, EDITOR_Options options);
+[[nodiscard]] EDITOR* EDITOR_Create(ENGINE* engine, SCENARIO* scenario, VIEW* view, EDITOR_Options options);
               void    EDITOR_Destroy(EDITOR* editor);
               void    EDITOR_Update(EDITOR* editor);
               void    EDITOR_Draw(EDITOR* editor);

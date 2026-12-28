@@ -6,7 +6,7 @@
 #ifndef WORLD_HEADER_GUARD
 #define WORLD_HEADER_GUARD
 
-#include "rose.h"
+#include "engine.h"
 #include <stdint.h>
 
 typedef struct {
@@ -16,7 +16,7 @@ typedef struct {
 
 typedef struct {
 	char name[64];
-	ROSE_Color color;
+	ENGINE_Color color;
 } WORLD_Country;
 
 typedef struct {

@@ -11,7 +11,7 @@
 
 typedef struct NAMES NAMES;
 
-[[nodiscard]] NAMES* NAMES_Create(const char* font);
+[[nodiscard]] NAMES* NAMES_Create(ENGINE* engine, const char* font);
               void   NAMES_Destroy(NAMES* names);
               void   NAMES_Draw(NAMES* names, const MAP* map, const WORLD* world);
 

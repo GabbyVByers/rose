@@ -18,6 +18,7 @@ typedef struct {
 } SCENARIO_Paths;
 
 typedef struct {
+	ENGINE* engine;
 	MAP* map;
 	WORLD* world;
 	char* notes;
@@ -28,7 +29,7 @@ typedef struct {
 
 typedef struct SCENARIO_Save SCENARIO_Save;
 
-[[nodiscard]] SCENARIO*      SCENARIO_Create(SCENARIO_Paths paths);
+[[nodiscard]] SCENARIO*      SCENARIO_Create(ENGINE* engine, SCENARIO_Paths paths);
               void           SCENARIO_Destroy(SCENARIO* scenario);
 [[nodiscard]] bool           SCENARIO_Load(SCENARIO* scenario, SCENARIO_Paths paths, char* out_message, size_t message_size);
               void           SCENARIO_Refresh(SCENARIO* scenario);

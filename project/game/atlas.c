@@ -48,7 +48,7 @@ struct ATLAS {
 	float capital_height;
 	uint32_t indices[ATLAS_GLYPH_COUNT];
 	ATLAS_Glyph slots[ATLAS_SLOT_COUNT];
-	ROSE_Texture* texture;
+	ENGINE_Texture* texture;
 };
 
 static void* atlas_allocated(void*);
@@ -58,13 +58,13 @@ static void atlas_add(ATLAS*, atlas_sheet*, uint32_t, uint32_t, uint32_t, const 
 static void atlas_add_glyph(ATLAS*, atlas_sheet*, uint32_t, const char*);
 static int atlas_compare_heights(const void*, const void*);
 static void atlas_pack(atlas_sheet*, uint32_t, bool);
-static void atlas_print(ATLAS*, atlas_sheet*, bool);
+static void atlas_print(ENGINE*, ATLAS*, atlas_sheet*, bool);
 
 /*
  *   API
  */
 
-ATLAS* ATLAS_Create(const ATLAS_Options options)
+ATLAS* ATLAS_Create(ENGINE* const engine, const ATLAS_Options options)
 {
 	ATLAS* const atlas = (ATLAS*)atlas_allocated(calloc(1, sizeof(*atlas)));
 	atlas_sheet* const sheet = (atlas_sheet*)atlas_allocated(calloc(1, sizeof(*sheet)));
@@ -98,7 +98,7 @@ ATLAS* ATLAS_Create(const ATLAS_Options options)
 	}
 	
 	atlas_pack(sheet, options.is_scaled ? ATLAS_GAP_SCALED : ATLAS_GAP, options.is_scaled);
-	atlas_print(atlas, sheet, options.is_scaled);
+	atlas_print(engine, atlas, sheet, options.is_scaled);
 	free(sheet);
 	return atlas;
 }
@@ -109,20 +109,20 @@ void ATLAS_Destroy(ATLAS* const atlas)
 		return;
 	}
 	
-	ROSE_TextureDestroy(atlas->texture);
+	ENGINE_TextureDestroy(atlas->texture);
 	font_destroy(atlas->face);
 	free(atlas);
 }
 
-const ROSE_Texture* ATLAS_Texture(const ATLAS* const atlas)
+const ENGINE_Texture* ATLAS_Texture(const ATLAS* const atlas)
 {
 	return atlas->texture;
 }
 
-ROSE_Vec2 ATLAS_White(const ATLAS* const atlas)
+ENGINE_Vec2 ATLAS_White(const ATLAS* const atlas)
 {
 	const ATLAS_Glyph* const white = &atlas->slots[ATLAS_SLOT_WHITE];
-	return ROSE_Vec2Lerp(white->texcoords_from, white->texcoords_to, 0.5f);
+	return ENGINE_Vec2Lerp(white->texcoords_from, white->texcoords_to, 0.5f);
 }
 
 float ATLAS_Ascent(const ATLAS* const atlas)
@@ -233,7 +233,7 @@ static void atlas_add(ATLAS* const atlas, atlas_sheet* const sheet, const uint32
 {
 	const size_t size = (size_t)width * (size_t)height;
 	atlas_bitmap* const bitmap = &sheet->bitmaps[slot];
-	atlas->slots[slot].size = (ROSE_Vec2) { .x = (float)width, .y = (float)height };
+	atlas->slots[slot].size = (ENGINE_Vec2) { .x = (float)width, .y = (float)height };
 	
 	if (size == 0) {
 		return;
@@ -260,7 +260,7 @@ static void atlas_add_glyph(ATLAS* const atlas, atlas_sheet* const sheet, const 
 	atlas_check(font_render_glyph(atlas->face, atlas->indices[codepoint], atlas->scale, &bitmap), path);
 	font_get_glyph_metrics(atlas->face, atlas->indices[codepoint], &metrics);
 	glyph->advance = (float)metrics.advance * atlas->scale;
-	glyph->offset = (ROSE_Vec2) { .x = (float)bitmap.offset_x, .y = (float)bitmap.offset_y };
+	glyph->offset = (ENGINE_Vec2) { .x = (float)bitmap.offset_x, .y = (float)bitmap.offset_y };
 	atlas_add(atlas, sheet, codepoint, bitmap.width, bitmap.height, bitmap.pixels);
 	font_free_bitmap(&bitmap);
 }
@@ -317,38 +317,33 @@ static void atlas_pack(atlas_sheet* const sheet, const uint32_t gap, const bool 
 	}
 }
 
-static void atlas_print(ATLAS* const atlas, atlas_sheet* const sheet, const bool is_scaled)
+static void atlas_print(ENGINE* const engine, ATLAS* const atlas, atlas_sheet* const sheet, const bool is_scaled)
 {
-	const ROSE_TextureOptions options = {
-		.filter = is_scaled ? ROSE_FILTER_LINEAR : ROSE_FILTER_NEAREST,
-		.wrap = ROSE_WRAP_CLAMP,
-		.mipmaps = is_scaled,
-	};
-	ROSE_Image* const image = ROSE_ImageCreate(sheet->width, sheet->height);
+	uint32_t* const pixels = (uint32_t*)atlas_allocated(calloc((size_t)sheet->width * (size_t)sheet->height, sizeof(*pixels)));
 	const float width = (float)sheet->width, height = (float)sheet->height;
 	uint32_t i = 0, x = 0, y = 0;
-	ROSE_ImageFill(image, ROSE_COLOR_TRANS);
 	
 	for (i = 0; i < sheet->count; i++) {
 		const uint32_t slot = sheet->order[i];
 		const atlas_bitmap* const bitmap = &sheet->bitmaps[slot];
-		atlas->slots[slot].texcoords_from = (ROSE_Vec2) { .x = (float)bitmap->x / width, .y = (float)bitmap->y / height };
-		atlas->slots[slot].texcoords_to = (ROSE_Vec2) {
+		atlas->slots[slot].texcoords_from = (ENGINE_Vec2) { .x = (float)bitmap->x / width, .y = (float)bitmap->y / height };
+		atlas->slots[slot].texcoords_to = (ENGINE_Vec2) {
 			.x = (float)(bitmap->x + bitmap->width) / width,
 			.y = (float)(bitmap->y + bitmap->height) / height,
 		};
 		
 		for (y = 0; y < bitmap->height; y++) {
 			for (x = 0; x < bitmap->width; x++) {
-				const uint8_t coverage = bitmap->coverage[(size_t)y * (size_t)bitmap->width + (size_t)x];
-				ROSE_ImageSetPixel(image, bitmap->x + x, bitmap->y + y, ROSE_COLOR_RGBA(255, 255, 255, coverage));
+				const uint32_t coverage = bitmap->coverage[(size_t)y * (size_t)bitmap->width + (size_t)x];
+				pixels[(size_t)(bitmap->y + y) * (size_t)sheet->width + (size_t)(bitmap->x + x)] = coverage << 24 | 0x00FFFFFFu;
 			}
 		}
 		
 		free(bitmap->coverage);
 	}
 	
-	atlas->texture = ROSE_TextureCreate(image, options);
-	ROSE_ImageDestroy(image);
+	atlas->texture = ENGINE_TextureCreate(engine, sheet->width, sheet->height, is_scaled);
+	ENGINE_TextureUpdate(atlas->texture, pixels);
+	free(pixels);
 }
 

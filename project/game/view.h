@@ -22,7 +22,7 @@ typedef struct {
 	NAMES* names;
 } VIEW;
 
-[[nodiscard]] VIEW* VIEW_Create(const char* font);
+[[nodiscard]] VIEW* VIEW_Create(ENGINE* engine, const char* font);
               void  VIEW_Destroy(VIEW* view);
               void  VIEW_Update(VIEW* view, SCENARIO* scenario);
               void  VIEW_HighlightHovered(const VIEW* view, MAP* map);

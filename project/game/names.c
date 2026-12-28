@@ -16,10 +16,10 @@ static constexpr float NAMES_WIDTH = 2.0f;
 static constexpr float NAMES_HEIGHT = 0.9f;
 static constexpr float NAMES_HEIGHT_MAXIMUM = 72.0f;
 static constexpr float NAMES_ZOOM_MAXIMUM = 2.5f;
-static constexpr ROSE_Color NAMES_COLOR = { .r = 0.07f, .g = 0.055f, .b = 0.05f, .a = 0.94f };
+static constexpr ENGINE_Color NAMES_COLOR = { .r = 0.07f, .g = 0.055f, .b = 0.05f, .a = 0.94f };
 
 typedef struct {
-	ROSE_Vec2 center;
+	ENGINE_Vec2 center;
 	float length;
 	float thickness;
 	float tilt;
@@ -27,8 +27,8 @@ typedef struct {
 
 struct NAMES {
 	ATLAS* atlas;
-	ROSE_Shape* shape;
-	struct { ROSE_Vertex2D* array; uint32_t count; uint32_t capacity; } vertices;
+	ENGINE_Mesh* mesh;
+	struct { ENGINE_Vertex* array; uint32_t count; uint32_t capacity; } vertices;
 	struct { uint32_t* array; bool* has; uint32_t capacity; } found;
 };
 
@@ -41,10 +41,11 @@ static void names_write(NAMES*, names_place, const char*);
  *   API
  */
 
-NAMES* NAMES_Create(const char* const font)
+NAMES* NAMES_Create(ENGINE* const engine, const char* const font)
 {
 	NAMES* const names = (NAMES*)names_allocated(calloc(1, sizeof(*names)));
-	names->atlas = ATLAS_Create((ATLAS_Options) { .font = font, .size = NAMES_FONT_SIZE, .is_scaled = true });
+	names->atlas = ATLAS_Create(engine, (ATLAS_Options) { .font = font, .size = NAMES_FONT_SIZE, .is_scaled = true });
+	names->mesh = ENGINE_MeshCreate(engine);
 	return names;
 }
 
@@ -55,7 +56,7 @@ void NAMES_Destroy(NAMES* const names)
 	}
 	
 	ATLAS_Destroy(names->atlas);
-	ROSE_ShapeDestroy(names->shape);
+	ENGINE_MeshDestroy(names->mesh);
 	free(names->vertices.array);
 	free(names->found.array);
 	free(names->found.has);
@@ -90,25 +91,8 @@ void NAMES_Draw(NAMES* const names, const MAP* const map, const WORLD* const wor
 		}
 	}
 	
-	if (names->vertices.count == 0) {
-		return;
-	}
-	
-	if (names->shape == nullptr) {
-		names->shape = ROSE_ShapeCreate(names->vertices.array, names->vertices.count);
-	}
-	
-	else {
-		ROSE_ShapeUpdate(names->shape, names->vertices.array, names->vertices.count);
-	}
-	
-	ROSE_ShapeDraw(names->shape, (ROSE_Draw2D) {
-		.position = MAP_ToScreen(map, ROSE_VEC2_ZERO),
-		.scale = MAP_Zoom(map),
-		.color = NAMES_COLOR,
-		.texture = ATLAS_Texture(names->atlas),
-		.primitive = ROSE_TRIANGLES,
-	});
+	ENGINE_MeshUpdate(names->mesh, names->vertices.array, names->vertices.count);
+	ENGINE_MeshDraw(names->mesh, (ENGINE_DrawOptions) { .texture = ATLAS_Texture(names->atlas), .camera = MAP_Camera(map) });
 }
 
 /*
@@ -190,21 +174,21 @@ static void names_capitalize(char* const name)
 
 static void names_write(NAMES* const names, const names_place place, const char* const name)
 {
-	static constexpr ROSE_Vec2 corners[NAMES_VERTICES_PER_LETTER] = {
+	static constexpr ENGINE_Vec2 corners[NAMES_VERTICES_PER_LETTER] = {
 		{ .x = 0.0f, .y = 0.0f }, { .x = 1.0f, .y = 0.0f }, { .x = 1.0f, .y = 1.0f },
 		{ .x = 0.0f, .y = 0.0f }, { .x = 1.0f, .y = 1.0f }, { .x = 0.0f, .y = 1.0f },
 	};
 	const size_t size = strlen(name);
 	const float capital = ATLAS_CapitalHeight(names->atlas), width = ATLAS_TextWidth(names->atlas, name, size);
 	const float height = fminf(fminf(place.length * NAMES_WIDTH * capital / width, place.thickness * NAMES_HEIGHT), NAMES_HEIGHT_MAXIMUM);
-	const ROSE_Vec2 right = { .x = cosf(place.tilt) * height / capital, .y = sinf(place.tilt) * height / capital };
+	const ENGINE_Vec2 right = { .x = cosf(place.tilt) * height / capital, .y = sinf(place.tilt) * height / capital };
 	float pen = width * -0.5f;
 	uint32_t previous = 0, i = 0;
 	size_t at = 0;
 	
 	while (names->vertices.count + size * NAMES_VERTICES_PER_LETTER > names->vertices.capacity) {
 		names->vertices.capacity = names->vertices.capacity * 2u + 1024u;
-		names->vertices.array = (ROSE_Vertex2D*)names_allocated(realloc(names->vertices.array, names->vertices.capacity * sizeof(ROSE_Vertex2D)));
+		names->vertices.array = (ENGINE_Vertex*)names_allocated(realloc(names->vertices.array, names->vertices.capacity * sizeof(ENGINE_Vertex)));
 	}
 	
 	while (at < size) {
@@ -215,13 +199,13 @@ static void names_write(NAMES* const names, const names_place place, const char*
 		for (i = 0; i < NAMES_VERTICES_PER_LETTER; i++) {
 			const float x = pen + glyph->offset.x + glyph->size.x * corners[i].x;
 			const float y = capital * 0.5f + glyph->offset.y + glyph->size.y * corners[i].y;
-			names->vertices.array[names->vertices.count] = (ROSE_Vertex2D) {
+			names->vertices.array[names->vertices.count] = (ENGINE_Vertex) {
 				.position = { .x = place.center.x + right.x * x - right.y * y, .y = place.center.y + right.y * x + right.x * y },
 				.texcoords = {
-					.x = ROSE_Lerp(glyph->texcoords_from.x, glyph->texcoords_to.x, corners[i].x),
-					.y = ROSE_Lerp(glyph->texcoords_from.y, glyph->texcoords_to.y, corners[i].y),
+					.x = ENGINE_Lerp(glyph->texcoords_from.x, glyph->texcoords_to.x, corners[i].x),
+					.y = ENGINE_Lerp(glyph->texcoords_from.y, glyph->texcoords_to.y, corners[i].y),
 				},
-				.color = ROSE_COLOR_WHITE,
+				.color = NAMES_COLOR,
 			};
 			names->vertices.count++;
 		}

@@ -39,14 +39,14 @@ static constexpr double EDITOR_AUTOSAVE_TIME = 120.0;
 static constexpr double EDITOR_SMOOTH_TIME = 0.03;
 static constexpr double EDITOR_CONFIRM_TIME = 3.0;
 
-static constexpr ROSE_Color EDITOR_COLOR_SELECTED = { .r = 1.0f, .g = 0.87f, .b = 0.2f, .a = 1.0f };
-static constexpr ROSE_Color EDITOR_COLOR_POINTED = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f };
-static constexpr ROSE_Color EDITOR_COLOR_SELECTED_TINT = { .r = 1.0f, .g = 0.8f, .b = 0.1f, .a = 0.35f };
-static constexpr ROSE_Color EDITOR_COLOR_POINTED_TINT = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.16f };
-static constexpr ROSE_Color EDITOR_COLOR_LISTED = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.4f };
-static constexpr ROSE_Color EDITOR_COLOR_SHADE = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.6f };
-static constexpr ROSE_Color EDITOR_COLOR_WARNING = { .r = 1.0f, .g = 0.72f, .b = 0.3f, .a = 1.0f };
-static constexpr ROSE_Color EDITOR_COLOR_GOOD = { .r = 0.45f, .g = 0.85f, .b = 0.55f, .a = 1.0f };
+static constexpr ENGINE_Color EDITOR_COLOR_SELECTED = { .r = 1.0f, .g = 0.87f, .b = 0.2f, .a = 1.0f };
+static constexpr ENGINE_Color EDITOR_COLOR_POINTED = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f };
+static constexpr ENGINE_Color EDITOR_COLOR_SELECTED_TINT = { .r = 1.0f, .g = 0.8f, .b = 0.1f, .a = 0.35f };
+static constexpr ENGINE_Color EDITOR_COLOR_POINTED_TINT = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.16f };
+static constexpr ENGINE_Color EDITOR_COLOR_LISTED = { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.4f };
+static constexpr ENGINE_Color EDITOR_COLOR_SHADE = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.6f };
+static constexpr ENGINE_Color EDITOR_COLOR_WARNING = { .r = 1.0f, .g = 0.72f, .b = 0.3f, .a = 1.0f };
+static constexpr ENGINE_Color EDITOR_COLOR_GOOD = { .r = 0.45f, .g = 0.85f, .b = 0.55f, .a = 1.0f };
 
 static constexpr int editor_side_x[4] = { 1, 0, -1, 0 };
 static constexpr int editor_side_y[4] = { 0, 1, 0, -1 };
@@ -123,6 +123,7 @@ typedef struct {
 } editor_pixels;
 
 struct EDITOR {
+	ENGINE* engine;
 	SCENARIO* scenario;
 	VIEW* view;
 	UI* ui;
@@ -139,11 +140,11 @@ struct EDITOR {
 	bool merges_pieces;
 	uint32_t province;
 	uint32_t country;
-	struct { bool is_active; uint32_t province; uint32_t country; ROSE_Vec2 last; double smoothed; } stroke;
+	struct { bool is_active; uint32_t province; uint32_t country; ENGINE_Vec2 last; double smoothed; } stroke;
 	editor_pixels path;
 	editor_pixels pixels;
 	uint32_t large_piece;
-	struct { ROSE_Vec2* array; uint32_t count; uint32_t capacity; } trail;
+	struct { ENGINE_Vec2* array; uint32_t count; uint32_t capacity; } trail;
 	struct { uint32_t* array; uint32_t count; uint32_t capacity; } labels;
 	struct { editor_change* array; uint32_t count; uint32_t capacity; } changes;
 	struct { WORLD_Country* array; uint32_t count; uint32_t capacity; } values;
@@ -198,15 +199,15 @@ static uint32_t editor_owner(const EDITOR*, uint32_t);
 static uint32_t editor_province_at(const EDITOR*, int, int);
 static void editor_shortcuts(EDITOR*);
 static void editor_use_tool(EDITOR*, bool);
-static void editor_start_stroke(EDITOR*, ROSE_Vec2);
-static void editor_continue_stroke(EDITOR*, ROSE_Vec2);
+static void editor_start_stroke(EDITOR*, ENGINE_Vec2);
+static void editor_continue_stroke(EDITOR*, ENGINE_Vec2);
 static void editor_finish_stroke(EDITOR*);
 static void editor_cancel_stroke(EDITOR*);
-static void editor_pick(EDITOR*, ROSE_Vec2);
+static void editor_pick(EDITOR*, ENGINE_Vec2);
 static void editor_choose_country(EDITOR*, uint32_t);
-static editor_pixel editor_pixel_of(ROSE_Vec2);
+static editor_pixel editor_pixel_of(ENGINE_Vec2);
 static void editor_collect_line(EDITOR*, editor_pixel, editor_pixel);
-static void editor_collect_brush(EDITOR*, ROSE_Vec2, ROSE_Vec2);
+static void editor_collect_brush(EDITOR*, ENGINE_Vec2, ENGINE_Vec2);
 static void editor_smooth(EDITOR*);
 static uint32_t editor_smoothed(const EDITOR*, editor_pixel, uint32_t);
 static void editor_merge(EDITOR*, editor_pixel);
@@ -218,8 +219,8 @@ static uint32_t editor_label_side(EDITOR*, editor_pixel, uint32_t, MAP_Box);
 static void editor_absorb_crumbs(EDITOR*);
 static void editor_absorb_crumb(EDITOR*, editor_pixel, uint32_t);
 static void editor_report_lost_provinces(EDITOR*);
-static void editor_highlight(EDITOR*, ROSE_Vec2, bool);
-static void editor_draw_tool(EDITOR*, ROSE_Vec2);
+static void editor_highlight(EDITOR*, ENGINE_Vec2, bool);
+static void editor_draw_tool(EDITOR*, ENGINE_Vec2);
 static void editor_focus_province(EDITOR*, uint32_t);
 static void editor_focus_country(EDITOR*, uint32_t);
 static void editor_focus_box(EDITOR*, MAP_Box);
@@ -241,7 +242,7 @@ static void editor_show_files(EDITOR*);
 static void editor_show_province(EDITOR*);
 static void editor_show_country(EDITOR*);
 static void editor_show_countries(EDITOR*);
-static void editor_show_status(EDITOR*, ROSE_Vec2);
+static void editor_show_status(EDITOR*, ENGINE_Vec2);
 static void editor_request_save(EDITOR*, const char*, bool, bool);
 static void editor_run_saves(EDITOR*, bool);
 static void editor_finish_save(EDITOR*);
@@ -255,14 +256,15 @@ static void editor_clean_name(char*, bool);
  *   API
  */
 
-EDITOR* EDITOR_Create(SCENARIO* const scenario, VIEW* const view, const EDITOR_Options options)
+EDITOR* EDITOR_Create(ENGINE* const engine, SCENARIO* const scenario, VIEW* const view, const EDITOR_Options options)
 {
 	EDITOR* const e = (EDITOR*)editor_allocated(calloc(1, sizeof(*e)));
 	SDL_PathInfo autosave = { .size = 0 }, current = { .size = 0 };
 	uint32_t i = 0;
+	e->engine = engine;
 	e->scenario = scenario;
 	e->view = view;
-	e->ui = UI_Create(options.font);
+	e->ui = UI_Create(engine, options.font);
 	e->tool = EDITOR_TOOL_BRUSH;
 	e->brush_size = 9;
 	e->is_coast_locked = true;
@@ -327,10 +329,10 @@ void EDITOR_Destroy(EDITOR* const e)
 
 void EDITOR_Update(EDITOR* const e)
 {
-	const double time = ROSE_WindowTime();
-	const bool is_control = ROSE_KeyboardPressing(ROSE_SCANCODE_LCTRL) || ROSE_KeyboardPressing(ROSE_SCANCODE_RCTRL);
-	const float scroll = ROSE_MouseScroll();
-	ROSE_Vec2 point = { .x = 0.0f };
+	const double time = ENGINE_Time();
+	const bool is_control = ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_LCTRL) || ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_RCTRL);
+	const float scroll = ENGINE_MouseScroll(e->engine);
+	ENGINE_Vec2 point = { .x = 0.0f };
 	bool has_mouse = false;
 	UI_Begin(e->ui);
 	editor_shortcuts(e);
@@ -339,7 +341,7 @@ void EDITOR_Update(EDITOR* const e)
 	if (has_mouse && is_control && scroll != 0.0f && !e->is_hidden) {
 		const int step = (e->brush_size + 9) / 10;
 		e->brush_size += (scroll > 0.0f) ? step : -step;
-		e->brush_size = (int)ROSE_Clamp((float)e->brush_size, 1.0f, (float)EDITOR_BRUSH_MAXIMUM);
+		e->brush_size = (int)ENGINE_Clamp((float)e->brush_size, 1.0f, (float)EDITOR_BRUSH_MAXIMUM);
 		MAP_Update(e->scenario->map, false);
 	}
 	
@@ -347,7 +349,7 @@ void EDITOR_Update(EDITOR* const e)
 		MAP_Update(e->scenario->map, has_mouse);
 	}
 	
-	point = MAP_FromScreen(e->scenario->map, ROSE_MousePosition());
+	point = MAP_FromScreen(e->scenario->map, ENGINE_MousePosition(e->engine));
 	e->listed = EDITOR_NONE;
 	
 	if (e->is_hidden) {
@@ -434,7 +436,7 @@ static void editor_say(EDITOR* const e, const bool is_bad, const char* const for
 	va_start(arguments, format);
 	vsnprintf(e->message, sizeof(e->message), format, arguments);
 	va_end(arguments);
-	e->message_at = ROSE_WindowTime();
+	e->message_at = ENGINE_Time();
 	e->is_message_bad = is_bad;
 }
 
@@ -647,22 +649,22 @@ static uint32_t editor_province_at(const EDITOR* const e, const int x, const int
 
 static void editor_shortcuts(EDITOR* const e)
 {
-	static constexpr ROSE_Scancode tool_keys[EDITOR_TOOL_COUNT] = {
-		ROSE_SCANCODE_V, ROSE_SCANCODE_B, ROSE_SCANCODE_N, ROSE_SCANCODE_M, ROSE_SCANCODE_X, ROSE_SCANCODE_S, ROSE_SCANCODE_C,
+	static constexpr SDL_Scancode tool_keys[EDITOR_TOOL_COUNT] = {
+		SDL_SCANCODE_V, SDL_SCANCODE_B, SDL_SCANCODE_N, SDL_SCANCODE_M, SDL_SCANCODE_X, SDL_SCANCODE_S, SDL_SCANCODE_C,
 	};
-	static constexpr ROSE_Scancode mode_keys[VIEW_MODE_COUNT] = { ROSE_SCANCODE_1, ROSE_SCANCODE_2, ROSE_SCANCODE_3 };
-	const bool is_control = ROSE_KeyboardPressing(ROSE_SCANCODE_LCTRL) || ROSE_KeyboardPressing(ROSE_SCANCODE_RCTRL);
-	const bool is_shift = ROSE_KeyboardPressing(ROSE_SCANCODE_LSHIFT) || ROSE_KeyboardPressing(ROSE_SCANCODE_RSHIFT);
+	static constexpr SDL_Scancode mode_keys[VIEW_MODE_COUNT] = { SDL_SCANCODE_1, SDL_SCANCODE_2, SDL_SCANCODE_3 };
+	const bool is_control = ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_LCTRL) || ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_RCTRL);
+	const bool is_shift = ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_LSHIFT) || ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_RSHIFT);
 	const int step = (e->brush_size + 9) / 10;
 	uint32_t i = 0;
 	
-	if (ROSE_KeyboardPressed(ROSE_SCANCODE_F1)) {
+	if (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_F1)) {
 		editor_finish_stroke(e);
 		editor_finish_edit(e);
 		e->is_hidden = !e->is_hidden;
 	}
 	
-	if (is_control && ROSE_KeyboardPressed(ROSE_SCANCODE_S)) {
+	if (is_control && ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_S)) {
 		editor_finish_stroke(e);
 		editor_finish_edit(e);
 		editor_request_save(e, "", true, false);
@@ -673,7 +675,7 @@ static void editor_shortcuts(EDITOR* const e)
 	}
 	
 	for (i = 0; i < VIEW_MODE_COUNT; i++) {
-		if (ROSE_KeyboardPressed(mode_keys[i])) {
+		if (ENGINE_KeyboardPressed(e->engine, mode_keys[i])) {
 			e->view->mode = (VIEW_Mode)i;
 		}
 	}
@@ -682,46 +684,46 @@ static void editor_shortcuts(EDITOR* const e)
 		return;
 	}
 	
-	if (is_control && ROSE_KeyboardPressed(ROSE_SCANCODE_Z) && !is_shift) {
+	if (is_control && ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_Z) && !is_shift) {
 		editor_undo(e);
 	}
 	
-	if (is_control && (ROSE_KeyboardPressed(ROSE_SCANCODE_Y) || (ROSE_KeyboardPressed(ROSE_SCANCODE_Z) && is_shift))) {
+	if (is_control && (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_Y) || (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_Z) && is_shift))) {
 		editor_redo(e);
 	}
 	
 	for (i = 0; i < EDITOR_TOOL_COUNT && !is_control && !e->stroke.is_active; i++) {
-		if (ROSE_KeyboardPressed(tool_keys[i])) {
+		if (ENGINE_KeyboardPressed(e->engine, tool_keys[i])) {
 			e->tool = (editor_tool)i;
 		}
 	}
 	
-	if (ROSE_KeyboardPressed(ROSE_SCANCODE_LEFTBRACKET)) {
+	if (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_LEFTBRACKET)) {
 		e->brush_size = (e->brush_size - step < 1) ? 1 : (e->brush_size - step);
 	}
 	
-	if (ROSE_KeyboardPressed(ROSE_SCANCODE_RIGHTBRACKET)) {
+	if (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_RIGHTBRACKET)) {
 		e->brush_size = (e->brush_size + step > EDITOR_BRUSH_MAXIMUM) ? EDITOR_BRUSH_MAXIMUM : (e->brush_size + step);
 	}
 	
-	if (ROSE_KeyboardPressed(ROSE_SCANCODE_F) && !is_control && e->province != EDITOR_NONE) {
+	if (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_F) && !is_control && e->province != EDITOR_NONE) {
 		editor_focus_province(e, e->province);
 	}
 	
-	if (ROSE_KeyboardPressed(ROSE_SCANCODE_ESCAPE)) {
+	if (ENGINE_KeyboardPressed(e->engine, SDL_SCANCODE_ESCAPE)) {
 		editor_cancel_stroke(e);
 	}
 }
 
 static void editor_use_tool(EDITOR* const e, const bool has_mouse)
 {
-	const ROSE_Vec2 point = MAP_FromScreen(e->scenario->map, ROSE_MousePosition());
+	const ENGINE_Vec2 point = MAP_FromScreen(e->scenario->map, ENGINE_MousePosition(e->engine));
 	
-	if (has_mouse && ROSE_MousePressed(ROSE_MOUSE_RIGHT) && !e->stroke.is_active) {
+	if (has_mouse && ENGINE_MousePressed(e->engine, SDL_BUTTON_RIGHT) && !e->stroke.is_active) {
 		editor_pick(e, point);
 	}
 	
-	if (has_mouse && ROSE_MousePressed(ROSE_MOUSE_LEFT) && !e->stroke.is_active) {
+	if (has_mouse && ENGINE_MousePressed(e->engine, SDL_BUTTON_LEFT) && !e->stroke.is_active) {
 		editor_start_stroke(e, point);
 	}
 	
@@ -729,17 +731,17 @@ static void editor_use_tool(EDITOR* const e, const bool has_mouse)
 		editor_continue_stroke(e, point);
 	}
 	
-	if (e->stroke.is_active && !ROSE_MousePressing(ROSE_MOUSE_LEFT)) {
+	if (e->stroke.is_active && !ENGINE_MousePressing(e->engine, SDL_BUTTON_LEFT)) {
 		editor_finish_stroke(e);
 	}
 }
 
-static void editor_start_stroke(EDITOR* const e, const ROSE_Vec2 point)
+static void editor_start_stroke(EDITOR* const e, const ENGINE_Vec2 point)
 {
 	static constexpr char names[EDITOR_TOOL_COUNT][EDITOR_NAME_SIZE] = {
 		"select", "brush stroke", "new province", "merge provinces", "cut province", "smooth borders", "assign provinces",
 	};
-	const bool is_shift = ROSE_KeyboardPressing(ROSE_SCANCODE_LSHIFT) || ROSE_KeyboardPressing(ROSE_SCANCODE_RSHIFT);
+	const bool is_shift = ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_LSHIFT) || ENGINE_KeyboardPressing(e->engine, SDL_SCANCODE_RSHIFT);
 	const editor_pixel pixel = editor_pixel_of(point);
 	const uint32_t province = editor_province_at(e, pixel.x, pixel.y);
 	const bool paints_selected = e->tool == EDITOR_TOOL_BRUSH && (is_shift || e->uses_selected);
@@ -780,10 +782,10 @@ static void editor_start_stroke(EDITOR* const e, const ROSE_Vec2 point)
 	}
 }
 
-static void editor_continue_stroke(EDITOR* const e, const ROSE_Vec2 point)
+static void editor_continue_stroke(EDITOR* const e, const ENGINE_Vec2 point)
 {
 	const editor_pixel from = editor_pixel_of(e->stroke.last), to = editor_pixel_of(point);
-	const double time = ROSE_WindowTime();
+	const double time = ENGINE_Time();
 	uint32_t i = 0;
 	
 	switch (e->tool) {
@@ -837,7 +839,7 @@ static void editor_continue_stroke(EDITOR* const e, const ROSE_Vec2 point)
 		case (EDITOR_TOOL_CUT): {
 			editor_collect_line(e, from, to);
 			
-			if (e->trail.count == 0 || ROSE_Vec2Distance(e->trail.array[e->trail.count - 1u], point) * MAP_Zoom(e->scenario->map) > 2.0f) {
+			if (e->trail.count == 0 || ENGINE_Vec2Distance(e->trail.array[e->trail.count - 1u], point) * MAP_Zoom(e->scenario->map) > 2.0f) {
 				EDITOR_PUSH(&e->trail, point);
 			}
 		} break;
@@ -898,7 +900,7 @@ static void editor_cancel_stroke(EDITOR* const e)
 	editor_say(e, false, "Cancelled");
 }
 
-static void editor_pick(EDITOR* const e, const ROSE_Vec2 point)
+static void editor_pick(EDITOR* const e, const ENGINE_Vec2 point)
 {
 	const editor_pixel pixel = editor_pixel_of(point);
 	const uint32_t province = editor_province_at(e, pixel.x, pixel.y);
@@ -917,7 +919,7 @@ static void editor_choose_country(EDITOR* const e, const uint32_t country)
 	e->named_country = EDITOR_NONE;
 }
 
-static editor_pixel editor_pixel_of(const ROSE_Vec2 point)
+static editor_pixel editor_pixel_of(const ENGINE_Vec2 point)
 {
 	return (editor_pixel) { .x = (int)floorf(point.x), .y = (int)floorf(point.y) };
 }
@@ -931,8 +933,8 @@ static void editor_collect_line(EDITOR* const e, const editor_pixel from, const 
 	for (i = 0; i <= steps; i++) {
 		const float part = (steps > 0) ? ((float)i / (float)steps) : 0.0f;
 		const editor_pixel pixel = {
-			.x = (int)lroundf(ROSE_Lerp((float)from.x, (float)to.x, part)),
-			.y = (int)lroundf(ROSE_Lerp((float)from.y, (float)to.y, part)),
+			.x = (int)lroundf(ENGINE_Lerp((float)from.x, (float)to.x, part)),
+			.y = (int)lroundf(ENGINE_Lerp((float)from.y, (float)to.y, part)),
 		};
 		const editor_pixel* const last = (e->path.count > 0) ? &e->path.array[e->path.count - 1u] : nullptr;
 		
@@ -942,7 +944,7 @@ static void editor_collect_line(EDITOR* const e, const editor_pixel from, const 
 	}
 }
 
-static void editor_collect_brush(EDITOR* const e, const ROSE_Vec2 from, const ROSE_Vec2 to)
+static void editor_collect_brush(EDITOR* const e, const ENGINE_Vec2 from, const ENGINE_Vec2 to)
 {
 	const editor_pixel a = editor_pixel_of(from), b = editor_pixel_of(to);
 	const float radius = (float)e->brush_size * 0.5f;
@@ -965,7 +967,7 @@ static void editor_collect_brush(EDITOR* const e, const ROSE_Vec2 from, const RO
 	for (y = top; y <= bottom; y++) {
 		for (x = left; x <= right; x++) {
 			const float px = (float)(x - a.x), py = (float)(y - a.y);
-			const float part = (length > 0.0f) ? ROSE_Clamp((px * dx + py * dy) / length, 0.0f, 1.0f) : 0.0f;
+			const float part = (length > 0.0f) ? ENGINE_Clamp((px * dx + py * dy) / length, 0.0f, 1.0f) : 0.0f;
 			const float off_x = px - dx * part, off_y = py - dy * part;
 			
 			if (off_x * off_x + off_y * off_y <= radius * radius) {
@@ -1233,7 +1235,7 @@ static void editor_extend_cut(EDITOR* const e, const uint32_t province)
 	for (end = 0; end < 2u && back > 0; end++) {
 		const editor_pixel tip = (end == 0) ? e->path.array[count - 1u] : e->path.array[0];
 		const editor_pixel tail = (end == 0) ? e->path.array[count - 1u - back] : e->path.array[back];
-		const ROSE_Vec2 along = ROSE_Vec2Normalize((ROSE_Vec2) { .x = (float)(tip.x - tail.x), .y = (float)(tip.y - tail.y) });
+		const ENGINE_Vec2 along = ENGINE_Vec2Normalize((ENGINE_Vec2) { .x = (float)(tip.x - tail.x), .y = (float)(tip.y - tail.y) });
 		float walked = 0.0f;
 		
 		while (walked < reach) {
@@ -1358,7 +1360,7 @@ static void editor_report_lost_provinces(EDITOR* const e)
 	}
 }
 
-static void editor_highlight(EDITOR* const e, const ROSE_Vec2 point, const bool has_mouse)
+static void editor_highlight(EDITOR* const e, const ENGINE_Vec2 point, const bool has_mouse)
 {
 	MAP* const map = e->scenario->map;
 	const editor_pixel pixel = editor_pixel_of(point);
@@ -1405,11 +1407,11 @@ static void editor_highlight(EDITOR* const e, const ROSE_Vec2 point, const bool 
 	}
 }
 
-static void editor_draw_tool(EDITOR* const e, const ROSE_Vec2 point)
+static void editor_draw_tool(EDITOR* const e, const ENGINE_Vec2 point)
 {
 	const MAP* const map = e->scenario->map;
 	const editor_pixel pixel = editor_pixel_of(point);
-	const ROSE_Vec2 center = MAP_ToScreen(map, (ROSE_Vec2) { .x = (float)pixel.x + 0.5f, .y = (float)pixel.y + 0.5f });
+	const ENGINE_Vec2 center = MAP_ToScreen(map, (ENGINE_Vec2) { .x = (float)pixel.x + 0.5f, .y = (float)pixel.y + 0.5f });
 	const float radius = fmaxf((float)e->brush_size * 0.5f * MAP_Zoom(map), 3.0f);
 	const bool has_brush = e->tool == EDITOR_TOOL_BRUSH || e->tool == EDITOR_TOOL_NEW || e->tool == EDITOR_TOOL_SMOOTH;
 	uint32_t i = 0;
@@ -1420,7 +1422,7 @@ static void editor_draw_tool(EDITOR* const e, const ROSE_Vec2 point)
 	}
 	
 	for (i = 1; i < e->trail.count; i++) {
-		const ROSE_Vec2 from = MAP_ToScreen(map, e->trail.array[i - 1u]), to = MAP_ToScreen(map, e->trail.array[i]);
+		const ENGINE_Vec2 from = MAP_ToScreen(map, e->trail.array[i - 1u]), to = MAP_ToScreen(map, e->trail.array[i]);
 		UI_BackgroundLine(e->ui, from, to, 3.5f, EDITOR_COLOR_SHADE);
 		UI_BackgroundLine(e->ui, from, to, 2.0f, EDITOR_COLOR_POINTED);
 	}
@@ -1458,9 +1460,9 @@ static void editor_focus_country(EDITOR* const e, const uint32_t country)
 
 static void editor_focus_box(EDITOR* const e, const MAP_Box box)
 {
-	const ROSE_Vec2 window = ROSE_WindowSize();
+	const ENGINE_Vec2 window = ENGINE_WindowSize(e->engine);
 	const float across = window.x * 0.5f / (float)(box.right - box.left), down = window.y * 0.5f / (float)(box.bottom - box.top);
-	const ROSE_Vec2 middle = { .x = (float)(box.left + box.right) * 0.5f, .y = (float)(box.top + box.bottom) * 0.5f };
+	const ENGINE_Vec2 middle = { .x = (float)(box.left + box.right) * 0.5f, .y = (float)(box.top + box.bottom) * 0.5f };
 	MAP_Focus(e->scenario->map, middle, fminf(fminf(across, down), 12.0f));
 }
 
@@ -1471,10 +1473,10 @@ static uint32_t editor_create_country(EDITOR* const e)
 	const float turn = (hue - floorf(hue)) * 6.0f;
 	WORLD_Country country = { .name = "New country" };
 	uint32_t created = 0;
-	country.color = ROSE_COLOR_RGBA(
-		90.0f + 120.0f * ROSE_Clamp(fabsf(turn - 3.0f) - 1.0f, 0.0f, 1.0f),
-		90.0f + 120.0f * ROSE_Clamp(2.0f - fabsf(turn - 2.0f), 0.0f, 1.0f),
-		90.0f + 120.0f * ROSE_Clamp(2.0f - fabsf(turn - 4.0f), 0.0f, 1.0f),
+	country.color = ENGINE_COLOR_RGBA(
+		90.0f + 120.0f * ENGINE_Clamp(fabsf(turn - 3.0f) - 1.0f, 0.0f, 1.0f),
+		90.0f + 120.0f * ENGINE_Clamp(2.0f - fabsf(turn - 2.0f), 0.0f, 1.0f),
+		90.0f + 120.0f * ENGINE_Clamp(2.0f - fabsf(turn - 4.0f), 0.0f, 1.0f),
 		255
 	);
 	country.color.r = roundf(country.color.r * 255.0f) / 255.0f;
@@ -1714,7 +1716,7 @@ static void editor_show_options(EDITOR* const e)
 	if (e->tool == EDITOR_TOOL_COUNTRY) {
 		const bool has_country = e->country != WORLD_NONE;
 		const WORLD_Country* const country = has_country ? &e->scenario->world->countries.array[e->country] : nullptr;
-		UI_Swatch(e->ui, has_country ? country->color : ROSE_COLOR_BLACK, "%s", has_country ? country->name : "Nobody");
+		UI_Swatch(e->ui, has_country ? country->color : ENGINE_COLOR_BLACK, "%s", has_country ? country->name : "Nobody");
 		UI_TextFaint(e->ui, "Right-click picks a country.");
 	}
 	
@@ -1794,7 +1796,7 @@ static void editor_show_problems(EDITOR* const e)
 static void editor_show_files(EDITOR* const e)
 {
 	const bool is_unsaved = editor_has_unsaved(e);
-	const bool is_confirming = ROSE_WindowTime() - e->revert_asked_at < EDITOR_CONFIRM_TIME;
+	const bool is_confirming = ENGINE_Time() - e->revert_asked_at < EDITOR_CONFIRM_TIME;
 	uint32_t i = 0;
 	
 	if (!UI_Section(e->ui, "Files", true)) {
@@ -1813,7 +1815,7 @@ static void editor_show_files(EDITOR* const e)
 	
 	if (UI_Button(e->ui, is_confirming ? "Really reload?" : "Reload", e->target_count > 0)) {
 		if (is_unsaved && !is_confirming) {
-			e->revert_asked_at = ROSE_WindowTime();
+			e->revert_asked_at = ENGINE_Time();
 		}
 		
 		else {
@@ -1881,14 +1883,14 @@ static void editor_show_province(EDITOR* const e)
 	owner = editor_owner(e, e->province);
 	color = place->system_color;
 	editor_format_people(people, sizeof(people), world->provinces.array[e->province].population);
-	UI_Swatch(e->ui, ROSE_COLOR_RGBA(color & 0xFFu, color >> 8 & 0xFFu, color >> 16 & 0xFFu, 255), "%02X%02X%02X", color & 0xFFu, color >> 8 & 0xFFu, color >> 16 & 0xFFu);
+	UI_Swatch(e->ui, ENGINE_COLOR_RGBA(color & 0xFFu, color >> 8 & 0xFFu, color >> 16 & 0xFFu, 255), "%02X%02X%02X", color & 0xFFu, color >> 8 & 0xFFu, color >> 16 & 0xFFu);
 	
 	if (owner != WORLD_NONE) {
 		UI_Swatch(e->ui, world->countries.array[owner].color, "%s", world->countries.array[owner].name);
 	}
 	
 	else {
-		UI_Swatch(e->ui, ROSE_COLOR_BLACK, "Nobody");
+		UI_Swatch(e->ui, ENGINE_COLOR_BLACK, "Nobody");
 	}
 	
 	UI_Columns(e->ui, 2);
@@ -2075,7 +2077,7 @@ static void editor_show_countries(EDITOR* const e)
 		}
 		
 		row = UI_ListRow(e->ui, i, (UI_RowOptions) {
-			.swatch = is_nobody ? &ROSE_COLOR_BLACK : &world->countries.array[total.country].color,
+			.swatch = is_nobody ? &ENGINE_COLOR_BLACK : &world->countries.array[total.country].color,
 			.text = is_nobody ? "Nobody" : world->countries.array[total.country].name,
 			.detail = detail,
 			.is_chosen = e->country == total.country,
@@ -2098,7 +2100,7 @@ static void editor_show_countries(EDITOR* const e)
 	UI_ListEnd(e->ui);
 }
 
-static void editor_show_status(EDITOR* const e, const ROSE_Vec2 point)
+static void editor_show_status(EDITOR* const e, const ENGINE_Vec2 point)
 {
 	static constexpr char hints[EDITOR_TOOL_COUNT][256] = {
 		"Click a province to select it.",
@@ -2109,7 +2111,7 @@ static void editor_show_status(EDITOR* const e, const ROSE_Vec2 point)
 		"Rub over borders to smooth them.",
 		"Drag over provinces to give them to the chosen country.",
 	};
-	const bool has_message = e->message[0] != '\0' && ROSE_WindowTime() - e->message_at < EDITOR_MESSAGE_TIME;
+	const bool has_message = e->message[0] != '\0' && ENGINE_Time() - e->message_at < EDITOR_MESSAGE_TIME;
 	const editor_pixel pixel = editor_pixel_of(point);
 	
 	if (UI_WindowBegin(e->ui, "#status", (UI_WindowOptions) { .is_bar = true })) {
@@ -2123,7 +2125,7 @@ static void editor_show_status(EDITOR* const e, const ROSE_Vec2 point)
 			UI_TextFaint(e->ui, "%s", hints[e->tool]);
 		}
 		
-		UI_TextRight(e->ui, "%d, %d    zoom %.2f    %.0f fps    F1 hides the editor", pixel.x, pixel.y, (double)MAP_Zoom(e->scenario->map), (double)ROSE_WindowFPS());
+		UI_TextRight(e->ui, "%d, %d    zoom %.2f    %.0f fps    F1 hides the editor", pixel.x, pixel.y, (double)MAP_Zoom(e->scenario->map), (double)ENGINE_WindowFPS(e->engine));
 	}
 	
 	UI_WindowEnd(e->ui);
@@ -2173,7 +2175,7 @@ static void editor_run_saves(EDITOR* const e, const bool is_waiting)
 			
 			if (e->saving.is_main || strcmp(e->saving.name, EDITOR_AUTOSAVE) == 0) {
 				e->autosaved_revision = e->revision;
-				e->autosaved_at = ROSE_WindowTime();
+				e->autosaved_at = ENGINE_Time();
 			}
 			
 			e->saving_position = e->position;

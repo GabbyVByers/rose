@@ -38,8 +38,8 @@ static constexpr float MAP_ZOOM_START = 0.001f;
 static constexpr float MAP_ZOOM_MAXIMUM = 32.0f;
 static constexpr float MAP_ZOOM_STEP = 1.2f;
 
-static constexpr ROSE_Color MAP_COLOR_BORDER = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 1.0f };
-static constexpr ROSE_Color MAP_COLOR_INNER_BORDER = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.25f };
+static constexpr ENGINE_Color MAP_COLOR_BORDER = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 1.0f };
+static constexpr ENGINE_Color MAP_COLOR_INNER_BORDER = { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 0.25f };
 
 static constexpr int map_direction_x[MAP_SIDE_COUNT] = { 1, 0, -1, 0 };
 static constexpr int map_direction_y[MAP_SIDE_COUNT] = { 0, 1, 0, -1 };
@@ -50,17 +50,17 @@ typedef struct {
 } map_border;
 
 typedef struct {
-	ROSE_Color color;
-	ROSE_Color border_color;
-	ROSE_Color highlight;
-	ROSE_Color border_highlight;
+	ENGINE_Color color;
+	ENGINE_Color border_color;
+	ENGINE_Color highlight;
+	ENGINE_Color border_highlight;
 	uint32_t group;
 } map_layers;
 
 typedef struct {
 	uint32_t province;
 	bool is_border;
-	ROSE_Color color;
+	ENGINE_Color color;
 } map_highlight;
 
 typedef struct {
@@ -70,8 +70,8 @@ typedef struct {
 } map_highlights;
 
 typedef struct {
-	ROSE_Image* image;
-	ROSE_Texture* texture;
+	uint32_t* pixels;
+	ENGINE_Texture* texture;
 	uint32_t size;
 } map_palette;
 
@@ -95,18 +95,18 @@ typedef struct {
 typedef struct {
 	uint32_t pixel_count;
 	map_box box;
-	ROSE_Vec2 center;
+	ENGINE_Vec2 center;
 } map_piece;
 
 typedef struct {
-	ROSE_Vec2 point;
+	ENGINE_Vec2 point;
 	uint32_t beyond;
 	bool pinned;
 } map_mark;
 
 typedef struct {
-	ROSE_Vec2 from;
-	ROSE_Vec2 to;
+	ENGINE_Vec2 from;
+	ENGINE_Vec2 to;
 	uint32_t border;
 } map_segment;
 
@@ -118,13 +118,13 @@ typedef struct {
 	uint32_t listed_by;
 	bool outdated;
 	struct { uint32_t* array; uint32_t count; uint32_t capacity; } neighbours;
-	struct { ROSE_Vec2* array; uint32_t count; uint32_t capacity; } fills;
+	struct { ENGINE_Vec2* array; uint32_t count; uint32_t capacity; } fills;
 	struct { map_segment* array; uint32_t count; uint32_t capacity; } segments;
 } map_part;
 
 typedef struct {
-	ROSE_Shape* fills;
-	ROSE_Shape* segments;
+	ENGINE_Mesh* fills;
+	ENGINE_Mesh* segments;
 	map_box box;
 	bool outdated;
 } map_batch;
@@ -134,15 +134,16 @@ typedef struct {
 	struct { uint32_t* array; uint32_t count; uint32_t capacity; } old_pieces;
 	struct { bool* array; uint32_t count; uint32_t capacity; } traced;
 	struct { map_mark* array; uint32_t count; uint32_t capacity; } marks;
-	struct { ROSE_Vec2* array; uint32_t count; uint32_t capacity; } points;
+	struct { ENGINE_Vec2* array; uint32_t count; uint32_t capacity; } points;
 	struct { uint32_t* array; uint32_t count; uint32_t capacity; } beyond;
 	struct { map_range* array; uint32_t count; uint32_t capacity; } loops;
-	struct { ROSE_Vec2* array; uint32_t count; uint32_t capacity; } ring;
+	struct { ENGINE_Vec2* array; uint32_t count; uint32_t capacity; } ring;
 	struct { map_pixel* array; uint32_t count; uint32_t capacity; } pixels;
-	struct { ROSE_Vertex2D* array; uint32_t count; uint32_t capacity; } vertices;
+	struct { ENGINE_Vertex* array; uint32_t count; uint32_t capacity; } vertices;
 } map_scratch;
 
 struct MAP {
+	ENGINE* engine;
 	uint32_t width;
 	uint32_t height;
 	uint32_t* province_at;
@@ -160,9 +161,9 @@ struct MAP {
 	map_highlights drawn_highlights;
 	map_palette fill_palette;
 	map_palette border_palette;
-	ROSE_Vec2 position;
+	ENGINE_Vec2 position;
 	float scale;
-	struct { bool wanted; ROSE_Vec2 point; float zoom; } focus;
+	struct { bool wanted; ENGINE_Vec2 point; float zoom; } focus;
 	uint32_t hovered;
 	bool changed;
 };
@@ -172,20 +173,19 @@ static void* map_reserved(void*, uint32_t, uint32_t*, size_t);
 static void map_move_view(MAP*, bool);
 static float map_clamp_view(float, float, float);
 static bool map_same_highlights(const map_highlights*, const map_highlights*);
-static bool map_same_color(ROSE_Color, ROSE_Color);
+static bool map_same_color(ENGINE_Color, ENGINE_Color);
 static void map_recolor(MAP*);
-static void map_set_highlight(MAP*, map_highlight, ROSE_Color);
-static ROSE_Color map_province_color(const MAP*, uint32_t);
-static ROSE_Color map_border_color(const MAP*, map_border);
-static ROSE_Color map_blended(ROSE_Color, ROSE_Color);
-static bool map_palette_fit(map_palette*, uint32_t);
+static void map_set_highlight(MAP*, map_highlight, ENGINE_Color);
+static ENGINE_Color map_province_color(const MAP*, uint32_t);
+static ENGINE_Color map_border_color(const MAP*, map_border);
+static ENGINE_Color map_blended(ENGINE_Color, ENGINE_Color);
+static bool map_palette_fit(ENGINE*, map_palette*, uint32_t);
 static void map_palette_destroy(const map_palette*);
-static void map_palette_set(const map_palette*, uint32_t, ROSE_Color);
-static ROSE_Vec2 map_palette_texcoords(const map_palette*, uint32_t);
+static void map_palette_set(const map_palette*, uint32_t, ENGINE_Color);
+static ENGINE_Vec2 map_palette_texcoords(const map_palette*, uint32_t);
 static void map_fit_palettes(MAP*);
 static void map_batch_build(MAP*, uint32_t);
-static void map_batch_draw(const MAP*, const map_batch*, ROSE_Primitive);
-static void map_shape_set(ROSE_Shape**, const ROSE_Vertex2D*, uint32_t);
+static void map_batch_draw(const MAP*, const map_batch*, ENGINE_Primitive);
 static uint32_t map_province_add(MAP*, uint32_t);
 static void map_number_provinces(MAP*, const uint32_t*);
 static void map_outdate(MAP*, uint32_t);
@@ -195,8 +195,8 @@ static uint32_t map_province_index(const MAP*, int, int);
 static uint32_t map_piece_index(const MAP*, int, int);
 static map_box map_extended(map_box, int, int);
 static map_box map_joined(map_box, map_box);
-static double map_turn(ROSE_Vec2, ROSE_Vec2, ROSE_Vec2);
-static bool map_same_point(ROSE_Vec2, ROSE_Vec2);
+static double map_turn(ENGINE_Vec2, ENGINE_Vec2, ENGINE_Vec2);
+static bool map_same_point(ENGINE_Vec2, ENGINE_Vec2);
 static void map_find_pieces(MAP*, uint32_t);
 static void map_find_piece(MAP*, uint32_t, int, int);
 static void map_outdate_beside_split_corners(MAP*, uint32_t, map_box);
@@ -211,35 +211,23 @@ static uint32_t map_border_slot(const MAP*, uint32_t, uint32_t);
 static void map_grow_border_table(MAP*);
 static void map_triangulate_piece(MAP*, uint32_t);
 static void map_cut_to_hole(map_scratch*, map_range);
-static uint32_t map_leftmost_point(const ROSE_Vec2*, map_range);
-static uint32_t map_nearest_cut(const map_scratch*, ROSE_Vec2);
-static bool map_can_cut(const map_scratch*, ROSE_Vec2, uint32_t);
-static bool map_on_open_segment(ROSE_Vec2, ROSE_Vec2, ROSE_Vec2);
-static bool map_segments_cross(ROSE_Vec2, ROSE_Vec2, ROSE_Vec2, ROSE_Vec2);
-static bool map_is_ear(const map_scratch*, ROSE_Vec2, ROSE_Vec2, ROSE_Vec2);
+static uint32_t map_leftmost_point(const ENGINE_Vec2*, map_range);
+static uint32_t map_nearest_cut(const map_scratch*, ENGINE_Vec2);
+static bool map_can_cut(const map_scratch*, ENGINE_Vec2, uint32_t);
+static bool map_on_open_segment(ENGINE_Vec2, ENGINE_Vec2, ENGINE_Vec2);
+static bool map_segments_cross(ENGINE_Vec2, ENGINE_Vec2, ENGINE_Vec2, ENGINE_Vec2);
+static bool map_is_ear(const map_scratch*, ENGINE_Vec2, ENGINE_Vec2, ENGINE_Vec2);
 
 /*
  *   API
  */
 
-MAP* MAP_Create(const char* const path)
-{
-	ROSE_Image* const image = ROSE_ImageLoadPNG(path);
-	uint32_t* const pixels = ROSE_ImageCopyPixels(image);
-	uint32_t width = 0, height = 0;
-	MAP* map = nullptr;
-	ROSE_ImageSize(image, &width, &height);
-	map = MAP_CreateFromPixels(pixels, width, height);
-	ROSE_ImageFreePixels(pixels);
-	ROSE_ImageDestroy(image);
-	return map;
-}
-
-MAP* MAP_CreateFromPixels(const uint32_t* const pixels, const uint32_t width, const uint32_t height)
+MAP* MAP_Create(ENGINE* const engine, const uint32_t* const pixels, const uint32_t width, const uint32_t height)
 {
 	const size_t pixel_count = (size_t)width * (size_t)height;
 	MAP* const map = (MAP*)map_allocated(calloc(1, sizeof(*map)));
 	uint32_t i = 0;
+	map->engine = engine;
 	map->width = width;
 	map->height = height;
 	map->province_at = (uint32_t*)map_allocated(malloc(pixel_count * sizeof(*map->province_at)));
@@ -251,6 +239,11 @@ MAP* MAP_CreateFromPixels(const uint32_t* const pixels, const uint32_t width, co
 	map->hovered = MAP_NONE;
 	map->changed = true;
 	map_number_provinces(map, pixels);
+	
+	for (i = 0; i < map->batches.count; i++) {
+		map->batches.array[i].fills = ENGINE_MeshCreate(engine);
+		map->batches.array[i].segments = ENGINE_MeshCreate(engine);
+	}
 	
 	for (i = 0; i < map->provinces.count; i++) {
 		map_outdate(map, i);
@@ -275,8 +268,8 @@ void MAP_Destroy(MAP* const map)
 	}
 	
 	for (i = 0; i < map->batches.count; i++) {
-		ROSE_ShapeDestroy(map->batches.array[i].fills);
-		ROSE_ShapeDestroy(map->batches.array[i].segments);
+		ENGINE_MeshDestroy(map->batches.array[i].fills);
+		ENGINE_MeshDestroy(map->batches.array[i].segments);
 	}
 	
 	map_palette_destroy(&map->fill_palette);
@@ -307,7 +300,7 @@ void MAP_Destroy(MAP* const map)
 void MAP_Update(MAP* const map, const bool has_mouse)
 {
 	map_move_view(map, has_mouse);
-	map->hovered = has_mouse ? MAP_ProvinceAt(map, ROSE_MousePosition()) : MAP_NONE;
+	map->hovered = has_mouse ? MAP_ProvinceAt(map, ENGINE_MousePosition(map->engine)) : MAP_NONE;
 }
 
 void MAP_Refresh(MAP* const map)
@@ -349,15 +342,15 @@ void MAP_Draw(MAP* const map)
 	map->drawn_highlights = highlights;
 	
 	for (i = 0; i < map->batches.count; i++) {
-		map_batch_draw(map, &map->batches.array[i], ROSE_TRIANGLES);
+		map_batch_draw(map, &map->batches.array[i], ENGINE_TRIANGLES);
 	}
 	
 	for (i = 0; i < map->batches.count; i++) {
-		map_batch_draw(map, &map->batches.array[i], ROSE_LINES);
+		map_batch_draw(map, &map->batches.array[i], ENGINE_LINES);
 	}
 }
 
-void MAP_Focus(MAP* const map, const ROSE_Vec2 map_point, const float zoom)
+void MAP_Focus(MAP* const map, const ENGINE_Vec2 map_point, const float zoom)
 {
 	map->focus.wanted = true;
 	map->focus.point = map_point;
@@ -375,14 +368,19 @@ void MAP_Size(const MAP* const map, uint32_t* const out_width, uint32_t* const o
 	*out_height = map->height;
 }
 
-ROSE_Vec2 MAP_ToScreen(const MAP* const map, const ROSE_Vec2 map_point)
+ENGINE_Matrix MAP_Camera(const MAP* const map)
 {
-	return ROSE_Vec2Add(map->position, ROSE_Vec2Scale(map_point, map->scale));
+	return ENGINE_FlatCamera(map->engine, map->position, map->scale);
 }
 
-ROSE_Vec2 MAP_FromScreen(const MAP* const map, const ROSE_Vec2 screen_point)
+ENGINE_Vec2 MAP_ToScreen(const MAP* const map, const ENGINE_Vec2 map_point)
 {
-	return ROSE_Vec2Scale(ROSE_Vec2Sub(screen_point, map->position), 1.0f / map->scale);
+	return ENGINE_Vec2Add(map->position, ENGINE_Vec2Scale(map_point, map->scale));
+}
+
+ENGINE_Vec2 MAP_FromScreen(const MAP* const map, const ENGINE_Vec2 screen_point)
+{
+	return ENGINE_Vec2Scale(ENGINE_Vec2Sub(screen_point, map->position), 1.0f / map->scale);
 }
 
 void MAP_ReadPixels(const MAP* const map, uint32_t* const out_pixels)
@@ -453,9 +451,9 @@ uint32_t MAP_ProvinceHovered(const MAP* const map)
 	return map->hovered;
 }
 
-uint32_t MAP_ProvinceAt(const MAP* const map, const ROSE_Vec2 screen_point)
+uint32_t MAP_ProvinceAt(const MAP* const map, const ENGINE_Vec2 screen_point)
 {
-	const ROSE_Vec2 point = MAP_FromScreen(map, screen_point);
+	const ENGINE_Vec2 point = MAP_FromScreen(map, screen_point);
 	const bool inside = point.x >= 0.0f && point.y >= 0.0f && point.x < (float)map->width && point.y < (float)map->height;
 	return inside ? map->province_at[(size_t)point.y * (size_t)map->width + (size_t)point.x] : MAP_NONE;
 }
@@ -478,14 +476,14 @@ uint32_t MAP_ProvinceFind(const MAP* const map, const uint32_t system_color)
 	return MAP_NONE;
 }
 
-void MAP_ProvinceSetColor(MAP* const map, const uint32_t province, const ROSE_Color color)
+void MAP_ProvinceSetColor(MAP* const map, const uint32_t province, const ENGINE_Color color)
 {
 	assert(province < map->provinces.count);
 	map->changed = map->changed || !map_same_color(map->parts.array[province].layers.color, color);
 	map->parts.array[province].layers.color = color;
 }
 
-void MAP_ProvinceSetBorderColor(MAP* const map, const uint32_t province, const ROSE_Color color)
+void MAP_ProvinceSetBorderColor(MAP* const map, const uint32_t province, const ENGINE_Color color)
 {
 	assert(province < map->provinces.count);
 	map->changed = map->changed || !map_same_color(map->parts.array[province].layers.border_color, color);
@@ -499,13 +497,13 @@ void MAP_ProvinceSetGroup(MAP* const map, const uint32_t province, const uint32_
 	map->parts.array[province].layers.group = group;
 }
 
-void MAP_ProvinceHighlight(MAP* const map, const uint32_t province, const ROSE_Color color)
+void MAP_ProvinceHighlight(MAP* const map, const uint32_t province, const ENGINE_Color color)
 {
 	assert(province < map->provinces.count);
 	MAP_PUSH(&map->highlights, (map_highlight) { .province = province, .is_border = false, .color = color });
 }
 
-void MAP_ProvinceHighlightBorder(MAP* const map, const uint32_t province, const ROSE_Color color)
+void MAP_ProvinceHighlightBorder(MAP* const map, const uint32_t province, const ENGINE_Color color)
 {
 	assert(province < map->provinces.count);
 	MAP_PUSH(&map->highlights, (map_highlight) { .province = province, .is_border = true, .color = color });
@@ -540,27 +538,27 @@ static void* map_reserved(void* const items, const uint32_t count, uint32_t* con
 
 static void map_move_view(MAP* const map, const bool has_mouse)
 {
-	const ROSE_Vec2 window = ROSE_WindowSize();
-	const ROSE_Vec2 mouse = ROSE_MousePosition();
+	const ENGINE_Vec2 window = ENGINE_WindowSize(map->engine);
+	const ENGINE_Vec2 mouse = ENGINE_MousePosition(map->engine);
 	const float fit = fminf(window.x / (float)map->width, window.y / (float)map->height);
-	const float scroll = has_mouse ? ROSE_MouseScroll() : 0.0f;
-	ROSE_Vec2 position = map->position;
+	const float scroll = has_mouse ? ENGINE_MouseScroll(map->engine) : 0.0f;
+	ENGINE_Vec2 position = map->position;
 	float scale = map->scale;
 	
 	if (window.x <= 0.0f || window.y <= 0.0f) {
 		return;
 	}
 	
-	if (has_mouse && ROSE_MousePressing(ROSE_MOUSE_MIDDLE)) {
-		position = ROSE_Vec2Add(position, ROSE_MouseVelocity());
+	if (has_mouse && ENGINE_MousePressing(map->engine, SDL_BUTTON_MIDDLE)) {
+		position = ENGINE_Vec2Add(position, ENGINE_MouseVelocity(map->engine));
 	}
 	
-	scale = ROSE_Clamp(scale * powf(MAP_ZOOM_STEP, scroll), fit, MAP_ZOOM_MAXIMUM);
-	position = ROSE_Vec2Add(mouse, ROSE_Vec2Scale(ROSE_Vec2Sub(position, mouse), scale / map->scale));
+	scale = ENGINE_Clamp(scale * powf(MAP_ZOOM_STEP, scroll), fit, MAP_ZOOM_MAXIMUM);
+	position = ENGINE_Vec2Add(mouse, ENGINE_Vec2Scale(ENGINE_Vec2Sub(position, mouse), scale / map->scale));
 	
 	if (map->focus.wanted) {
-		scale = ROSE_Clamp(map->focus.zoom, fit, MAP_ZOOM_MAXIMUM);
-		position = ROSE_Vec2Sub(ROSE_Vec2Scale(window, 0.5f), ROSE_Vec2Scale(map->focus.point, scale));
+		scale = ENGINE_Clamp(map->focus.zoom, fit, MAP_ZOOM_MAXIMUM);
+		position = ENGINE_Vec2Sub(ENGINE_Vec2Scale(window, 0.5f), ENGINE_Vec2Scale(map->focus.point, scale));
 		map->focus.wanted = false;
 	}
 	
@@ -571,7 +569,7 @@ static void map_move_view(MAP* const map, const bool has_mouse)
 
 static float map_clamp_view(const float position, const float map_size, const float window_size)
 {
-	return (map_size < window_size) ? ((window_size - map_size) * 0.5f) : ROSE_Clamp(position, window_size - map_size, 0.0f);
+	return (map_size < window_size) ? ((window_size - map_size) * 0.5f) : ENGINE_Clamp(position, window_size - map_size, 0.0f);
 }
 
 static bool map_same_highlights(const map_highlights* const a, const map_highlights* const b)
@@ -594,7 +592,7 @@ static bool map_same_highlights(const map_highlights* const a, const map_highlig
 	return true;
 }
 
-static bool map_same_color(const ROSE_Color a, const ROSE_Color b)
+static bool map_same_color(const ENGINE_Color a, const ENGINE_Color b)
 {
 	return a.r == b.r && a.g == b.g && a.b == b.b && a.a == b.a;
 }
@@ -616,16 +614,16 @@ static void map_recolor(MAP* const map)
 	}
 	
 	for (i = 0; i < map->highlights.count; i++) {
-		map_set_highlight(map, map->highlights.array[i], ROSE_COLOR_TRANS);
+		map_set_highlight(map, map->highlights.array[i], ENGINE_COLOR_CLEAR);
 	}
 	
-	ROSE_TextureUpdate(map->fill_palette.texture, map->fill_palette.image);
-	ROSE_TextureUpdate(map->border_palette.texture, map->border_palette.image);
+	ENGINE_TextureUpdate(map->fill_palette.texture, map->fill_palette.pixels);
+	ENGINE_TextureUpdate(map->border_palette.texture, map->border_palette.pixels);
 	map->changed = false;
 }
 
 // ReSharper disable once CppParameterMayBeConstPtrOrRef
-static void map_set_highlight(MAP* const map, const map_highlight highlight, const ROSE_Color color)
+static void map_set_highlight(MAP* const map, const map_highlight highlight, const ENGINE_Color color)
 {
 	map_layers* const layers = &map->parts.array[highlight.province].layers;
 	
@@ -638,11 +636,11 @@ static void map_set_highlight(MAP* const map, const map_highlight highlight, con
 	}
 }
 
-static ROSE_Color map_province_color(const MAP* const map, const uint32_t province)
+static ENGINE_Color map_province_color(const MAP* const map, const uint32_t province)
 {
 	const uint32_t system_color = map->provinces.array[province].system_color;
 	const map_layers* const layers = &map->parts.array[province].layers;
-	const ROSE_Color color = ROSE_COLOR_RGBA(
+	const ENGINE_Color color = ENGINE_COLOR_RGBA(
 		(uint8_t)(system_color),
 		(uint8_t)(system_color >> 8),
 		(uint8_t)(system_color >> 16),
@@ -651,11 +649,11 @@ static ROSE_Color map_province_color(const MAP* const map, const uint32_t provin
 	return map_blended(map_blended(color, layers->color), layers->highlight);
 }
 
-static ROSE_Color map_border_color(const MAP* const map, const map_border border)
+static ENGINE_Color map_border_color(const MAP* const map, const map_border border)
 {
 	const map_layers* const layers = &map->parts.array[border.province].layers;
 	const map_layers* const other_layers = (border.other == MAP_NONE) ? nullptr : &map->parts.array[border.other].layers;
-	ROSE_Color color = MAP_COLOR_BORDER;
+	ENGINE_Color color = MAP_COLOR_BORDER;
 	
 	if (other_layers == nullptr) {
 		return map_blended(map_blended(color, layers->border_color), layers->border_highlight);
@@ -669,16 +667,16 @@ static ROSE_Color map_border_color(const MAP* const map, const map_border border
 	return map_blended(map_blended(color, layers->border_highlight), other_layers->border_highlight);
 }
 
-static ROSE_Color map_blended(const ROSE_Color under, const ROSE_Color over)
+static ENGINE_Color map_blended(const ENGINE_Color under, const ENGINE_Color over)
 {
 	const float under_alpha = under.a * (1.0f - over.a);
 	const float alpha = over.a + under_alpha;
 	
 	if (alpha <= 0.0f) {
-		return ROSE_COLOR_TRANS;
+		return ENGINE_COLOR_CLEAR;
 	}
 	
-	return (ROSE_Color) {
+	return (ENGINE_Color) {
 		.r = (over.r * over.a + under.r * under_alpha) / alpha,
 		.g = (over.g * over.a + under.g * under_alpha) / alpha,
 		.b = (over.b * over.a + under.b * under_alpha) / alpha,
@@ -686,7 +684,7 @@ static ROSE_Color map_blended(const ROSE_Color under, const ROSE_Color over)
 	};
 }
 
-static bool map_palette_fit(map_palette* const palette, const uint32_t count)
+static bool map_palette_fit(ENGINE* const engine, map_palette* const palette, const uint32_t count)
 {
 	uint32_t size = 1;
 	
@@ -700,25 +698,25 @@ static bool map_palette_fit(map_palette* const palette, const uint32_t count)
 	
 	map_palette_destroy(palette);
 	palette->size = size;
-	palette->image = ROSE_ImageCreate(size, size);
-	palette->texture = ROSE_TextureCreate(palette->image, ROSE_TEXTURE_DEFAULT);
+	palette->pixels = (uint32_t*)map_allocated(calloc((size_t)size * (size_t)size, sizeof(*palette->pixels)));
+	palette->texture = ENGINE_TextureCreate(engine, size, size, false);
 	return true;
 }
 
 static void map_palette_destroy(const map_palette* const palette)
 {
-	ROSE_TextureDestroy(palette->texture);
-	ROSE_ImageDestroy(palette->image);
+	ENGINE_TextureDestroy(palette->texture);
+	free(palette->pixels);
 }
 
-static void map_palette_set(const map_palette* const palette, const uint32_t index, const ROSE_Color color)
+static void map_palette_set(const map_palette* const palette, const uint32_t index, const ENGINE_Color color)
 {
-	ROSE_ImageSetPixel(palette->image, index % palette->size, index / palette->size, color);
+	palette->pixels[index] = ENGINE_ColorPixel(color);
 }
 
-static ROSE_Vec2 map_palette_texcoords(const map_palette* const palette, const uint32_t index)
+static ENGINE_Vec2 map_palette_texcoords(const map_palette* const palette, const uint32_t index)
 {
-	return (ROSE_Vec2) {
+	return (ENGINE_Vec2) {
 		.x = ((float)(index % palette->size) + 0.5f) / (float)palette->size,
 		.y = ((float)(index / palette->size) + 0.5f) / (float)palette->size,
 	};
@@ -726,8 +724,8 @@ static ROSE_Vec2 map_palette_texcoords(const map_palette* const palette, const u
 
 static void map_fit_palettes(MAP* const map)
 {
-	const bool more_fills = map_palette_fit(&map->fill_palette, (map->provinces.count > 0) ? map->provinces.count : 1u);
-	const bool more_borders = map_palette_fit(&map->border_palette, (map->borders.count > 0) ? map->borders.count : 1u);
+	const bool more_fills = map_palette_fit(map->engine, &map->fill_palette, (map->provinces.count > 0) ? map->provinces.count : 1u);
+	const bool more_borders = map_palette_fit(map->engine, &map->border_palette, (map->borders.count > 0) ? map->borders.count : 1u);
 	uint32_t i = 0;
 	
 	if (!more_fills && !more_borders) {
@@ -754,16 +752,16 @@ static void map_batch_build(MAP* const map, const uint32_t index)
 		const map_part* const part = &map->parts.array[i];
 		
 		if (part->batch == index) {
-			const ROSE_Vec2 texcoords = map_palette_texcoords(&map->fill_palette, i);
+			const ENGINE_Vec2 texcoords = map_palette_texcoords(&map->fill_palette, i);
 			batch->box = map_joined(batch->box, part->box);
 			
 			for (k = 0; k < part->fills.count; k++) {
-				MAP_PUSH(&s->vertices, (ROSE_Vertex2D) { .position = part->fills.array[k], .texcoords = texcoords, .color = ROSE_COLOR_WHITE });
+				MAP_PUSH(&s->vertices, (ENGINE_Vertex) { .position = part->fills.array[k], .texcoords = texcoords, .color = ENGINE_COLOR_WHITE });
 			}
 		}
 	}
 	
-	map_shape_set(&batch->fills, s->vertices.array, s->vertices.count);
+	ENGINE_MeshUpdate(batch->fills, s->vertices.array, s->vertices.count);
 	s->vertices.count = 0;
 	
 	for (i = 0; i < map->parts.count; i++) {
@@ -771,48 +769,30 @@ static void map_batch_build(MAP* const map, const uint32_t index)
 		
 		for (k = 0; part->batch == index && k < part->segments.count; k++) {
 			const map_segment* const segment = &part->segments.array[k];
-			const ROSE_Vec2 texcoords = map_palette_texcoords(&map->border_palette, segment->border);
-			MAP_PUSH(&s->vertices, (ROSE_Vertex2D) { .position = segment->from, .texcoords = texcoords, .color = ROSE_COLOR_WHITE });
-			MAP_PUSH(&s->vertices, (ROSE_Vertex2D) { .position = segment->to, .texcoords = texcoords, .color = ROSE_COLOR_WHITE });
+			const ENGINE_Vec2 texcoords = map_palette_texcoords(&map->border_palette, segment->border);
+			MAP_PUSH(&s->vertices, (ENGINE_Vertex) { .position = segment->from, .texcoords = texcoords, .color = ENGINE_COLOR_WHITE });
+			MAP_PUSH(&s->vertices, (ENGINE_Vertex) { .position = segment->to, .texcoords = texcoords, .color = ENGINE_COLOR_WHITE });
 		}
 	}
 	
-	map_shape_set(&batch->segments, s->vertices.array, s->vertices.count);
+	ENGINE_MeshUpdate(batch->segments, s->vertices.array, s->vertices.count);
 }
 
-static void map_batch_draw(const MAP* const map, const map_batch* const batch, const ROSE_Primitive primitive)
+static void map_batch_draw(const MAP* const map, const map_batch* const batch, const ENGINE_Primitive primitive)
 {
-	const bool is_fill = primitive == ROSE_TRIANGLES;
-	const ROSE_Shape* const shape = is_fill ? batch->fills : batch->segments;
-	const ROSE_Vec2 window = ROSE_WindowSize();
-	const ROSE_Vec2 from = MAP_ToScreen(map, (ROSE_Vec2) { .x = (float)batch->box.left, .y = (float)batch->box.top });
-	const ROSE_Vec2 to = MAP_ToScreen(map, (ROSE_Vec2) { .x = (float)(batch->box.right + 1), .y = (float)(batch->box.bottom + 1) });
-	const ROSE_Draw2D draw = {
-		.position = map->position,
-		.scale = map->scale,
-		.color = ROSE_COLOR_WHITE,
+	const bool is_fill = primitive == ENGINE_TRIANGLES;
+	const ENGINE_Mesh* const mesh = is_fill ? batch->fills : batch->segments;
+	const ENGINE_Vec2 window = ENGINE_WindowSize(map->engine);
+	const ENGINE_Vec2 from = MAP_ToScreen(map, (ENGINE_Vec2) { .x = (float)batch->box.left, .y = (float)batch->box.top });
+	const ENGINE_Vec2 to = MAP_ToScreen(map, (ENGINE_Vec2) { .x = (float)(batch->box.right + 1), .y = (float)(batch->box.bottom + 1) });
+	const ENGINE_DrawOptions options = {
 		.texture = is_fill ? map->fill_palette.texture : map->border_palette.texture,
+		.camera = MAP_Camera(map),
 		.primitive = primitive,
 	};
 	
-	if (shape != nullptr && to.x >= 0.0f && to.y >= 0.0f && from.x <= window.x && from.y <= window.y) {
-		ROSE_ShapeDraw(shape, draw);
-	}
-}
-
-static void map_shape_set(ROSE_Shape** const shape, const ROSE_Vertex2D* const vertices, const uint32_t count)
-{
-	if (count == 0) {
-		ROSE_ShapeDestroy(*shape);
-		*shape = nullptr;
-	}
-	
-	else if (*shape == nullptr) {
-		*shape = ROSE_ShapeCreate(vertices, count);
-	}
-	
-	else {
-		ROSE_ShapeUpdate(*shape, vertices, count);
+	if (to.x >= 0.0f && to.y >= 0.0f && from.x <= window.x && from.y <= window.y) {
+		ENGINE_MeshDraw(mesh, options);
 	}
 }
 
@@ -907,12 +887,12 @@ static map_box map_joined(const map_box a, const map_box b)
 	};
 }
 
-static double map_turn(const ROSE_Vec2 a, const ROSE_Vec2 b, const ROSE_Vec2 c)
+static double map_turn(const ENGINE_Vec2 a, const ENGINE_Vec2 b, const ENGINE_Vec2 c)
 {
 	return ((double)b.x - a.x) * ((double)c.y - b.y) - ((double)b.y - a.y) * ((double)c.x - b.x);
 }
 
-static bool map_same_point(const ROSE_Vec2 a, const ROSE_Vec2 b)
+static bool map_same_point(const ENGINE_Vec2 a, const ENGINE_Vec2 b)
 {
 	return a.x == b.x && a.y == b.y;
 }
@@ -1129,11 +1109,11 @@ static void map_trace_outline(MAP* const map, const uint32_t province, const uin
 		const uint32_t province_beside = map_province_index(map, x + outward.x, y + outward.y);
 		const uint32_t province_ahead = map_province_index(map, x + forward.x, y + forward.y);
 		const uint32_t province_across = map_province_index(map, x + outward.x + forward.x, y + outward.y + forward.y);
-		const ROSE_Vec2 middle = {
+		const ENGINE_Vec2 middle = {
 			.x = (float)x + 0.5f + 0.5f * (float)outward.x,
 			.y = (float)y + 0.5f + 0.5f * (float)outward.y,
 		};
-		const ROSE_Vec2 corner = {
+		const ENGINE_Vec2 corner = {
 			.x = middle.x + 0.5f * (float)forward.x,
 			.y = middle.y + 0.5f * (float)forward.y,
 		};
@@ -1217,8 +1197,8 @@ static void map_close_outline(MAP* const map, const uint32_t province)
 	
 	for (i = 0; i < count; i++) {
 		const map_mark mark = s->marks.array[i];
-		const ROSE_Vec2 previous = s->marks.array[(i + count - 1u) % count].point;
-		const ROSE_Vec2 next = s->marks.array[(i + 1u) % count].point;
+		const ENGINE_Vec2 previous = s->marks.array[(i + count - 1u) % count].point;
+		const ENGINE_Vec2 next = s->marks.array[(i + 1u) % count].point;
 		
 		if (mark.pinned || map_turn(previous, mark.point, next) != 0.0) {
 			MAP_PUSH(&s->points, mark.point);
@@ -1227,7 +1207,7 @@ static void map_close_outline(MAP* const map, const uint32_t province)
 	}
 	
 	for (i = first; i < s->points.count; i++) {
-		const ROSE_Vec2 to = s->points.array[(i + 1u < s->points.count) ? (i + 1u) : first];
+		const ENGINE_Vec2 to = s->points.array[(i + 1u < s->points.count) ? (i + 1u) : first];
 		const uint32_t beyond = s->beyond.array[i];
 		
 		if (beyond == MAP_NONE || beyond > province) {
@@ -1299,7 +1279,7 @@ static void map_triangulate_piece(MAP* const map, const uint32_t province)
 {
 	map_scratch* const s = &map->scratch;
 	map_part* const part = &map->parts.array[province];
-	const ROSE_Vec2* const points = s->points.array;
+	const ENGINE_Vec2* const points = s->points.array;
 	map_range* const loops = s->loops.array;
 	uint32_t i = 0, k = 0, before = 0, rejected = 0;
 	s->ring.count = 0;
@@ -1321,7 +1301,7 @@ static void map_triangulate_piece(MAP* const map, const uint32_t province)
 	}
 	
 	while (s->ring.count > 2 && rejected <= s->ring.count) {
-		ROSE_Vec2* const ring = s->ring.array;
+		ENGINE_Vec2* const ring = s->ring.array;
 		const uint32_t count = s->ring.count, tip = (before + 1u) % count, after = (before + 2u) % count;
 		
 		if (map_is_ear(s, ring[before], ring[tip], ring[after])) {
@@ -1345,7 +1325,7 @@ static void map_triangulate_piece(MAP* const map, const uint32_t province)
 
 static void map_cut_to_hole(map_scratch* const s, const map_range hole)
 {
-	const ROSE_Vec2* const points = s->points.array;
+	const ENGINE_Vec2* const points = s->points.array;
 	const uint32_t start = map_leftmost_point(points, hole);
 	const uint32_t best = map_nearest_cut(s, points[start]);
 	const uint32_t added = hole.count + 2u, tail = s->ring.count - best - 1u;
@@ -1353,7 +1333,7 @@ static void map_cut_to_hole(map_scratch* const s, const map_range hole)
 	assert(best != MAP_NO_POINT);
 	
 	for (i = 0; i < added; i++) {
-		MAP_PUSH(&s->ring, (ROSE_Vec2) { .x = 0.0f, .y = 0.0f });
+		MAP_PUSH(&s->ring, (ENGINE_Vec2) { .x = 0.0f, .y = 0.0f });
 	}
 	
 	memmove(&s->ring.array[best + 1u + added], &s->ring.array[best + 1u], tail * sizeof(*s->ring.array));
@@ -1365,7 +1345,7 @@ static void map_cut_to_hole(map_scratch* const s, const map_range hole)
 	s->ring.array[best + added] = s->ring.array[best];
 }
 
-static uint32_t map_leftmost_point(const ROSE_Vec2* const points, const map_range loop)
+static uint32_t map_leftmost_point(const ENGINE_Vec2* const points, const map_range loop)
 {
 	uint32_t leftmost = loop.first, i = 0;
 	
@@ -1378,13 +1358,13 @@ static uint32_t map_leftmost_point(const ROSE_Vec2* const points, const map_rang
 	return leftmost;
 }
 
-static uint32_t map_nearest_cut(const map_scratch* const s, const ROSE_Vec2 from)
+static uint32_t map_nearest_cut(const map_scratch* const s, const ENGINE_Vec2 from)
 {
 	uint32_t best = MAP_NO_POINT, i = 0;
 	double best_distance = DBL_MAX;
 	
 	for (i = 0; i < s->ring.count; i++) {
-		const ROSE_Vec2 to = s->ring.array[i];
+		const ENGINE_Vec2 to = s->ring.array[i];
 		const double dx = (double)to.x - from.x, dy = (double)to.y - from.y;
 		const double distance = dx * dx + dy * dy;
 		
@@ -1397,13 +1377,13 @@ static uint32_t map_nearest_cut(const map_scratch* const s, const ROSE_Vec2 from
 	return best;
 }
 
-static bool map_can_cut(const map_scratch* const s, const ROSE_Vec2 from, const uint32_t i)
+static bool map_can_cut(const map_scratch* const s, const ENGINE_Vec2 from, const uint32_t i)
 {
-	const ROSE_Vec2* const ring = s->ring.array;
+	const ENGINE_Vec2* const ring = s->ring.array;
 	const uint32_t count = s->ring.count;
-	const ROSE_Vec2 to = ring[i];
-	const ROSE_Vec2 before = ring[(i + count - 1u) % count];
-	const ROSE_Vec2 after = ring[(i + 1u) % count];
+	const ENGINE_Vec2 to = ring[i];
+	const ENGINE_Vec2 before = ring[(i + count - 1u) % count];
+	const ENGINE_Vec2 after = ring[(i + 1u) % count];
 	const bool right_of_before = map_turn(before, to, from) > 0.0;
 	const bool right_of_after = map_turn(to, after, from) > 0.0;
 	const bool convex = map_turn(before, to, after) >= 0.0;
@@ -1414,7 +1394,7 @@ static bool map_can_cut(const map_scratch* const s, const ROSE_Vec2 from, const 
 	}
 	
 	for (k = 0; k < count; k++) {
-		const ROSE_Vec2 c = ring[k], d = ring[(k + 1u) % count];
+		const ENGINE_Vec2 c = ring[k], d = ring[(k + 1u) % count];
 		
 		if (map_on_open_segment(from, to, c) || map_segments_cross(from, to, c, d)) {
 			return false;
@@ -1424,19 +1404,19 @@ static bool map_can_cut(const map_scratch* const s, const ROSE_Vec2 from, const 
 	return true;
 }
 
-static bool map_on_open_segment(const ROSE_Vec2 a, const ROSE_Vec2 b, const ROSE_Vec2 p)
+static bool map_on_open_segment(const ENGINE_Vec2 a, const ENGINE_Vec2 b, const ENGINE_Vec2 p)
 {
 	const double along = ((double)p.x - a.x) * ((double)b.x - a.x) + ((double)p.y - a.y) * ((double)b.y - a.y);
 	const double whole = ((double)b.x - a.x) * ((double)b.x - a.x) + ((double)b.y - a.y) * ((double)b.y - a.y);
 	return map_turn(a, b, p) == 0.0 && along > 0.0 && along < whole;
 }
 
-static bool map_segments_cross(const ROSE_Vec2 a, const ROSE_Vec2 b, const ROSE_Vec2 c, const ROSE_Vec2 d)
+static bool map_segments_cross(const ENGINE_Vec2 a, const ENGINE_Vec2 b, const ENGINE_Vec2 c, const ENGINE_Vec2 d)
 {
 	return map_turn(a, b, c) * map_turn(a, b, d) < 0.0 && map_turn(c, d, a) * map_turn(c, d, b) < 0.0;
 }
 
-static bool map_is_ear(const map_scratch* const s, const ROSE_Vec2 a, const ROSE_Vec2 tip, const ROSE_Vec2 c)
+static bool map_is_ear(const map_scratch* const s, const ENGINE_Vec2 a, const ENGINE_Vec2 tip, const ENGINE_Vec2 c)
 {
 	const float left = fminf(fminf(a.x, tip.x), c.x), right = fmaxf(fmaxf(a.x, tip.x), c.x);
 	const float top = fminf(fminf(a.y, tip.y), c.y), bottom = fmaxf(fmaxf(a.y, tip.y), c.y);
@@ -1447,7 +1427,7 @@ static bool map_is_ear(const map_scratch* const s, const ROSE_Vec2 a, const ROSE
 	}
 	
 	for (i = 0; i < s->ring.count; i++) {
-		const ROSE_Vec2 p = s->ring.array[i];
+		const ENGINE_Vec2 p = s->ring.array[i];
 		const bool near = p.x >= left && p.x <= right && p.y >= top && p.y <= bottom;
 		const bool covered = near && map_turn(a, tip, p) >= 0.0 && map_turn(tip, c, p) >= 0.0 && map_turn(c, a, p) >= 0.0;
 		

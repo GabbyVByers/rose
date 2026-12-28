@@ -10,15 +10,15 @@
 
 static constexpr float VIEW_DENSITY_MAXIMUM = 50000.0f;
 static constexpr float VIEW_DENSITY_DARKEST_RED = 1.78f;
-static constexpr ROSE_Color VIEW_COLOR_UNOWNED = { .r = 0.62f, .g = 0.6f, .b = 0.54f, .a = 1.0f };
+static constexpr ENGINE_Color VIEW_COLOR_UNOWNED = { .r = 0.62f, .g = 0.6f, .b = 0.54f, .a = 1.0f };
 
-static ROSE_Color view_population_color(uint32_t, uint32_t);
+static ENGINE_Color view_population_color(uint32_t, uint32_t);
 
 /*
  *   API
  */
 
-VIEW* VIEW_Create(const char* const font)
+VIEW* VIEW_Create(ENGINE* const engine, const char* const font)
 {
 	VIEW* const view = (VIEW*)calloc(1, sizeof(*view));
 	
@@ -29,7 +29,7 @@ VIEW* VIEW_Create(const char* const font)
 	
 	view->mode = VIEW_COUNTRIES;
 	view->has_names = true;
-	view->names = NAMES_Create(font);
+	view->names = NAMES_Create(engine, font);
 	return view;
 }
 
@@ -51,7 +51,7 @@ void VIEW_Update(VIEW* const view, SCENARIO* const scenario)
 	
 	for (i = 0; i < world->provinces.count; i++) {
 		const WORLD_Province* const province = &world->provinces.array[i];
-		ROSE_Color color = ROSE_COLOR_TRANS;
+		ENGINE_Color color = ENGINE_COLOR_CLEAR;
 		uint32_t group = i;
 		
 		switch (view->mode) {
@@ -83,10 +83,10 @@ void VIEW_HighlightHovered(const VIEW* const view, MAP* const map)
 	}
 	
 	province = MAP_ProvinceGet(map, hovered);
-	MAP_ProvinceHighlight(map, hovered, ROSE_COLOR_RED);
+	MAP_ProvinceHighlight(map, hovered, ENGINE_COLOR_RED);
 	
 	for (i = 0; i < province->neighbours.count; i++) {
-		MAP_ProvinceHighlight(map, province->neighbours.array[i], ROSE_COLOR_WHITE);
+		MAP_ProvinceHighlight(map, province->neighbours.array[i], ENGINE_COLOR_WHITE);
 	}
 }
 
@@ -103,11 +103,11 @@ void VIEW_Draw(VIEW* const view, SCENARIO* const scenario)
  *   Internal
  */
 
-static ROSE_Color view_population_color(const uint32_t population, const uint32_t area)
+static ENGINE_Color view_population_color(const uint32_t population, const uint32_t area)
 {
 	const float density = (area > 0) ? ((float)population / (float)area) : 0.0f;
-	const float red = VIEW_DENSITY_DARKEST_RED * cbrtf(ROSE_Clamp(density / VIEW_DENSITY_MAXIMUM, 0.0f, 1.0f));
-	const float white = 1.0f - ROSE_Clamp(red, 0.0f, 1.0f);
-	return (ROSE_Color) { .r = 1.0f - ROSE_Clamp(red - 1.0f, 0.0f, 1.0f), .g = white, .b = white, .a = 1.0f };
+	const float red = VIEW_DENSITY_DARKEST_RED * cbrtf(ENGINE_Clamp(density / VIEW_DENSITY_MAXIMUM, 0.0f, 1.0f));
+	const float white = 1.0f - ENGINE_Clamp(red, 0.0f, 1.0f);
+	return (ENGINE_Color) { .r = 1.0f - ENGINE_Clamp(red - 1.0f, 0.0f, 1.0f), .g = white, .b = white, .a = 1.0f };
 }
 
