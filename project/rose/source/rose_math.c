@@ -7,7 +7,7 @@
 #include <math.h>
 
 static constexpr float ROSE_DEG_TO_RAD = 3.1415927f / 180.0f;
-static constexpr float ROSE_EPSILON    = 1e-8f;
+static constexpr float ROSE_EPSILON = 1e-8f;
 
 float ROSE_Clamp(const float value, const float min, const float max)
 {

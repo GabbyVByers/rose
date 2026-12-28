@@ -30,11 +30,12 @@ __attribute__((format(gnu_printf, FORMAT, ARGS)))
 .b = (((float)(B)) / 255.0f),       \
 .a = (((float)(A)) / 255.0f), })
 
-#define ROSE_COLOR_RGBA_CONSTEXPR(R, G, B, A) { \
-.r = (((float)(R)) / 255.0f),                   \
-.g = (((float)(G)) / 255.0f),                   \
-.b = (((float)(B)) / 255.0f),                   \
-.a = (((float)(A)) / 255.0f), }
+#define ROSE_COLOR_RGBA_CONSTEXPR(R, G, B, A) \
+((constexpr ROSE_Color) {                     \
+.r = (((float)(R)) / 255.0f),                 \
+.g = (((float)(G)) / 255.0f),                 \
+.b = (((float)(B)) / 255.0f),                 \
+.a = (((float)(A)) / 255.0f), })
 
 typedef struct ROSE_Image   ROSE_Image;
 typedef struct ROSE_Texture ROSE_Texture;
@@ -96,15 +97,15 @@ typedef struct ROSE_Camera {
 	ROSE_Quat orientation;
 } ROSE_Camera;
 
-constexpr static ROSE_Color ROSE_COLOR_WHITE  = ROSE_COLOR_RGBA_CONSTEXPR(255, 255, 255, 255);
-constexpr static ROSE_Color ROSE_COLOR_BLACK  = ROSE_COLOR_RGBA_CONSTEXPR(  0,   0,   0, 255);
-constexpr static ROSE_Color ROSE_COLOR_RED    = ROSE_COLOR_RGBA_CONSTEXPR(255,   0,   0, 255);
-constexpr static ROSE_Color ROSE_COLOR_GREEN  = ROSE_COLOR_RGBA_CONSTEXPR(  0, 255,   0, 255);
-constexpr static ROSE_Color ROSE_COLOR_BLUE   = ROSE_COLOR_RGBA_CONSTEXPR(  0,   0, 255, 255);
-constexpr static ROSE_Color ROSE_COLOR_CYAN   = ROSE_COLOR_RGBA_CONSTEXPR(  0, 255, 255, 255);
-constexpr static ROSE_Color ROSE_COLOR_PURPLE = ROSE_COLOR_RGBA_CONSTEXPR(255,   0, 255, 255);
-constexpr static ROSE_Color ROSE_COLOR_YELLOW = ROSE_COLOR_RGBA_CONSTEXPR(255, 255,   0, 255);
-constexpr static ROSE_Color ROSE_COLOR_TRANS  = ROSE_COLOR_RGBA_CONSTEXPR(255, 255, 255,   0);
+constexpr static ROSE_Color ROSE_COLOR_WHITE  = ((ROSE_Color) { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_BLACK  = ((ROSE_Color) { .r = 0.0f, .g = 0.0f, .b = 0.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_RED    = ((ROSE_Color) { .r = 1.0f, .g = 0.0f, .b = 0.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_GREEN  = ((ROSE_Color) { .r = 0.0f, .g = 1.0f, .b = 0.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_BLUE   = ((ROSE_Color) { .r = 0.0f, .g = 0.0f, .b = 1.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_CYAN   = ((ROSE_Color) { .r = 0.0f, .g = 1.0f, .b = 1.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_PURPLE = ((ROSE_Color) { .r = 1.0f, .g = 0.0f, .b = 1.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_YELLOW = ((ROSE_Color) { .r = 1.0f, .g = 1.0f, .b = 0.0f, .a = 1.0f });
+constexpr static ROSE_Color ROSE_COLOR_TRANS  = ((ROSE_Color) { .r = 1.0f, .g = 1.0f, .b = 1.0f, .a = 0.0f });
 
 constexpr static ROSE_TextureOptions ROSE_TEXTURE_DEFAULT = {
 	.filter      = ROSE_FILTER_NEAREST,

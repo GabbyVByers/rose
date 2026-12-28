@@ -5,7 +5,7 @@
 
 #include "rose_internal.h"
 
-static uint32_t   rose__cast_pixel(ROSE_Color);
+static uint32_t rose__cast_pixel(ROSE_Color);
 static ROSE_Color rose__cast_color(uint32_t);
 
 ROSE_Image* ROSE_ImageCreate(const unsigned width, const unsigned height)
