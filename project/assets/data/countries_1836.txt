@@ -394,8 +394,6 @@ country B85454 Hesse-Darmstadt
 country 65DB7D Sulu
 	44C113 4F050D F0C9DF
 
-country C46082 Tunis
-
 country B854B8 Kongo
 	14A38A 4E7F5C 70E2CC 7776DA 85AD83 E1D0DD ECE3D9 FCA7BD FE7ECD
 
@@ -441,8 +439,6 @@ country B881B8 Oldenburg
 
 country 7D65DB Nassau
 	E13EC5 FBC429
-
-country DB65C4 Caucasian Imamate
 
 country 54B868 Anhalt
 	899673 D6A6DE
@@ -510,8 +506,6 @@ country B86AA8 Bima
 country 625694 Frankfurt
 	593B9E
 
-country 68B854 Andorra
-
 country 547CB8 Lubeck
 	AA65CF
 
@@ -523,10 +517,6 @@ country 7F7FDB Hamburg
 
 country 65DBC4 Bremen
 	33A8BD
-
-country 6A7AB8 Bahrain
-
-country 875694 Bone
 
 country 944494 Lippe
 	6A8A4E
