@@ -1,0 +1,20 @@
+{
+	"zoom_minimum": 0.25,
+	"zoom_maximum": 64,
+	"ocean": "000064",
+	"texture_size": 200,
+	"texture_strength": 70,
+	"country_tint": 100,
+	"province_borders": 1,
+	"country_borders": 1.5,
+	"selected_borders": 2,
+	"has_names": true,
+	"names_size": 1.15,
+	"names_smallest": 2.5,
+	"names_zoom": 32,
+	"has_outlines": true,
+	"outline_thickness": 1,
+	"has_stars": true,
+	"stars_size": 35,
+	"stars_zoom": 0.2
+}
